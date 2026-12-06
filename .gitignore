@@ -4,3 +4,7 @@ dist
 *.local
 .env
 .env.*
+pipeline/.cache
+benchmark/audio
+benchmark/renders
+output

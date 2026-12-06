@@ -1,0 +1,247 @@
+{
+  "preferences": [
+    "Dark neutral studio backdrop (#060608 -> #17171D) with subtle perspective grid.",
+    "Saffron (#F3B21B / #FFC84A) reserved for key focal triggers and active spoken word highlights.",
+    "Clear, high-contrast kinetic subtitles synced to exact word timestamps."
+  ],
+  "topSolutions": [
+    {
+      "prompt": "Titre minimaliste centré sur fond sombre avec lueur safran et apparition sur 'studio'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:37.748Z"
+    },
+    {
+      "prompt": "Texte cinétique mot par mot avec barre safran qui s'élargit sur 'alive'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:39.941Z"
+    },
+    {
+      "prompt": "Transition cinétique propre suivie d'un titre percutant sur 'synchronized'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:42.224Z"
+    },
+    {
+      "prompt": "Fond grille perspective sombre avec titre audacieux sur 'first video'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:44.520Z"
+    },
+    {
+      "prompt": "Apparition douce du texte 'blank page' avec lueur radiale dorée.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:46.718Z"
+    },
+    {
+      "prompt": "Typographie éditoriale contrastée sur fond noir avec surlignage sur 'clear'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:48.952Z"
+    },
+    {
+      "prompt": "Un graphique en barres animé monte progressivement, sur 'three hundred' la dernière barre s'illumine en safran.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:50.982Z"
+    },
+    {
+      "prompt": "Un globe 3D filaire tourne au centre pendant que les mots 'one hundred languages' apparaissent.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "globe-3d-wireframe"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:53.208Z"
+    },
+    {
+      "prompt": "Un curseur animé traverse l'écran et clique sur 'export' au moment du mot.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:55.482Z"
+    },
+    {
+      "prompt": "Effet glitch chromatique RGB qui secoue l'écran sur le mot 'glitch'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "glitch-chromatic"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:57.639Z"
+    },
+    {
+      "prompt": "Graphique statistique animé avec focus sur le mot 'metric' synchronisé à la voix.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:21:59.834Z"
+    },
+    {
+      "prompt": "Une interface timeline claire défile pendant que le mot 'organized' s'affiche.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:22:01.826Z"
+    },
+    {
+      "prompt": "Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:23:39.114Z"
+    },
+    {
+      "prompt": "Dézoom : la scène était sur un téléphone, lui-même dans un After Effects poussiéreux couvert de toiles d'araignée.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:24:13.068Z"
+    },
+    {
+      "prompt": "Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu'à un nuage.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:25:39.394Z"
+    },
+    {
+      "prompt": "Un chat sur une licorne géante tire à la mitrailleuse, des lasers sortent de ses yeux. Sur le mot 'absolument', le mot s'écrase contre la montagne ; sur 'parfait', il la détruit.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:27:18.216Z"
+    },
+    {
+      "prompt": "Globe 3D filaire avec câbles lumineux reliés à un nuage sur 'servers'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "globe-3d-wireframe"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:27:20.382Z"
+    },
+    {
+      "prompt": "Un curseur dépose une icône sur une interface After Effects poussiéreuse puis glitch sur 'broken'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles",
+        "glitch-chromatic"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:27:21.769Z"
+    },
+    {
+      "prompt": "Personnage de journal en feu qui panique devant un graphique en barres montant sur 'skyrocket'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles",
+        "animated-bar-chart"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:27:23.924Z"
+    },
+    {
+      "prompt": "Robot IA avec loupe inspectant une timeline perturbée par un glitch chromatique sur 'glitch'.",
+      "score": 93,
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "glitch-chromatic"
+      ],
+      "summary": "Auto-verified in 1 attempt(s) (local-visual-critic)",
+      "recordedAt": "2026-12-06T11:27:25.960Z"
+    }
+  ],
+  "userFeedbackHistory": []
+}

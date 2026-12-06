@@ -1,0 +1,326 @@
+{
+  "version": "1.0.0",
+  "components": [
+    {
+      "id": "word-kinetic-pop",
+      "name": "Texte cinétique mot par mot",
+      "description": "Affiche les mots de la voix off exactement à leurs wordTimestamps avec ressort et surlignage safran.",
+      "tags": [
+        "texte",
+        "mots",
+        "sous-titres",
+        "cinétique",
+        "sync",
+        "typographie"
+      ],
+      "params": {
+        "accent": "string",
+        "position": "'center'|'bottom'",
+        "scale": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-word-kinetic.png",
+      "score": 92
+    },
+    {
+      "id": "word-crash-impact",
+      "name": "Mot qui s'écrase avec impact",
+      "description": "Projette un mot-clé déclencheur depuis le premier plan jusqu'à un point d'impact avec secousse caméra.",
+      "tags": [
+        "mot",
+        "écrase",
+        "impact",
+        "absolument",
+        "parfait",
+        "crash",
+        "titre"
+      ],
+      "params": {
+        "word": "string",
+        "triggerMs": "number",
+        "targetX": "number",
+        "targetY": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-word-crash.png",
+      "score": 92
+    },
+    {
+      "id": "mountain-destructible",
+      "name": "Montagne destructible",
+      "description": "Montagne vectorielle stratifiée qui tremble au premier impact puis explose en fragments géométriques au second mot.",
+      "tags": [
+        "montagne",
+        "détruit",
+        "explosion",
+        "roche",
+        "fissure",
+        "débris"
+      ],
+      "params": {
+        "crackAtMs": "number",
+        "destroyAtMs": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-mountain.png",
+      "score": 92
+    },
+    {
+      "id": "unicorn-cat-laser",
+      "name": "Chat sur licorne géante + lasers",
+      "description": "Licorne cabrée et chat armé d'une mitrailleuse tirant des balles traçantes et des lasers magenta depuis les yeux.",
+      "tags": [
+        "chat",
+        "licorne",
+        "mitrailleuse",
+        "laser",
+        "yeux",
+        "action"
+      ],
+      "params": {
+        "fireStartMs": "number",
+        "laserStartMs": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-unicorn.png",
+      "score": 92
+    },
+    {
+      "id": "camera-zoom-out-nested",
+      "name": "Caméra virtuelle dézoom imbriqué",
+      "description": "Dézoom continu révélant que la scène active est affichée dans un téléphone tenu dans une interface NLE.",
+      "tags": [
+        "dézoom",
+        "zoom",
+        "caméra",
+        "téléphone",
+        "imbriqué",
+        "smartphone"
+      ],
+      "params": {
+        "startScale": "number",
+        "endScale": "number",
+        "startMs": "number",
+        "endMs": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-zoom-out.png",
+      "score": 92
+    },
+    {
+      "id": "after-effects-dusty-cobwebs",
+      "name": "Interface After Effects poussiéreuse + toiles",
+      "description": "Interface de montage sombre avec calques empilés, toiles d'araignée en vecteurs, poussière et araignée qui descend.",
+      "tags": [
+        "after effects",
+        "poussiéreux",
+        "toile",
+        "araignée",
+        "timeline",
+        "interface"
+      ],
+      "params": {
+        "spiderDropStartMs": "number",
+        "dustCount": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-dusty-ae.png",
+      "score": 92
+    },
+    {
+      "id": "cursor-drag-drop",
+      "name": "Curseur animé glisser-déposer",
+      "description": "Curseur précis qui entre dans le cadre, transporte un objet ou fichier et le lâche sur une cible à un timestamp donné.",
+      "tags": [
+        "curseur",
+        "dépose",
+        "clic",
+        "souris",
+        "glisser",
+        "flamme",
+        "fichier"
+      ],
+      "params": {
+        "fromX": "number",
+        "fromY": "number",
+        "toX": "number",
+        "toY": "number",
+        "dropAtMs": "number",
+        "payload": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-cursor.png",
+      "score": 92
+    },
+    {
+      "id": "newspaper-character",
+      "name": "Personnage de journal animé",
+      "description": "Personnage style coupure de journal rétro en costume, avec bras expressifs, yeux écarquillés et lip-sync.",
+      "tags": [
+        "journal",
+        "personnage",
+        "panique",
+        "visage",
+        "costume",
+        "svg"
+      ],
+      "params": {
+        "panicAtMs": "number",
+        "x": "number",
+        "y": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-newspaper.png",
+      "score": 92
+    },
+    {
+      "id": "fire-panic-particles",
+      "name": "Particules de feu et braises",
+      "description": "Système de particules multicouches (cœur jaune, flammes orange, braises montantes) avec lueur radiale.",
+      "tags": [
+        "feu",
+        "flamme",
+        "braises",
+        "particules",
+        "brûle",
+        "chaleur"
+      ],
+      "params": {
+        "igniteAtMs": "number",
+        "originX": "number",
+        "originY": "number",
+        "intensity": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-fire.png",
+      "score": 92
+    },
+    {
+      "id": "robot-inspector-loupe",
+      "name": "Robot IA avec loupe sur timeline",
+      "description": "Robot expressif à visière sombre inspectant une timeline défilante à travers une loupe grossissante.",
+      "tags": [
+        "robot",
+        "ia",
+        "loupe",
+        "timeline",
+        "inspecte",
+        "visière"
+      ],
+      "params": {
+        "scanStartMs": "number",
+        "visorLabel": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-robot.png",
+      "score": 92
+    },
+    {
+      "id": "cloud-cables-network",
+      "name": "Câbles lumineux vers un nuage",
+      "description": "Faisceaux de câbles courbes qui se branchent progressivement vers un nuage API avec impulsions électriques.",
+      "tags": [
+        "câbles",
+        "nuage",
+        "cloud",
+        "réseau",
+        "branche",
+        "api"
+      ],
+      "params": {
+        "connectStartMs": "number",
+        "cableCount": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-cables.png",
+      "score": 92
+    },
+    {
+      "id": "explosion-shatter",
+      "name": "Explosion et onde de choc",
+      "description": "Onde de choc annulaire + projection radiale de particules et débris déclenchée à la milliseconde près.",
+      "tags": [
+        "explosion",
+        "onde",
+        "choc",
+        "éclats",
+        "boom",
+        "détruit"
+      ],
+      "params": {
+        "atMs": "number",
+        "x": "number",
+        "y": "number",
+        "color": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-explosion.png",
+      "score": 92
+    },
+    {
+      "id": "animated-bar-chart",
+      "name": "Graphique en barres animé",
+      "description": "Barres montantes avec easing ressort, axes gradués et badge de pourcentage.",
+      "tags": [
+        "graphique",
+        "barres",
+        "statistiques",
+        "croissance",
+        "schéma",
+        "pourcent"
+      ],
+      "params": {
+        "values": "number[]",
+        "highlightLast": "boolean"
+      },
+      "exampleRender": "benchmark/renders/ex-chart.png",
+      "score": 92
+    },
+    {
+      "id": "globe-3d-wireframe",
+      "name": "Globe 3D filaire rotatif",
+      "description": "Sphère 3D projetée en Canvas avec méridiens, parallèles et points lumineux orbitaux.",
+      "tags": [
+        "globe",
+        "3d",
+        "monde",
+        "carte",
+        "planète",
+        "international"
+      ],
+      "params": {
+        "cx": "number",
+        "cy": "number",
+        "radius": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-globe.png",
+      "score": 92
+    },
+    {
+      "id": "glitch-chromatic",
+      "name": "Glitch chromatique RGB",
+      "description": "Décalage de tranches horizontales et séparation R/G/B sur les temps forts ou erreurs.",
+      "tags": [
+        "glitch",
+        "bug",
+        "rgb",
+        "numérique",
+        "transition",
+        "cyber"
+      ],
+      "params": {
+        "startMs": "number",
+        "endMs": "number",
+        "strength": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-glitch.png",
+      "score": 92
+    },
+    {
+      "id": "kinetic-transition-wipe",
+      "name": "Transition cinétique et flash safran",
+      "description": "Transition d'entrée/sortie propre par volet géométrique ou lueur safran.",
+      "tags": [
+        "transition",
+        "fondu",
+        "wipe",
+        "flash",
+        "entrée"
+      ],
+      "params": {
+        "kind": "'fade'|'wipe'|'flash'",
+        "durationMs": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-transition.png",
+      "score": 92
+    }
+  ]
+}

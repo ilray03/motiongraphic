@@ -189,6 +189,12 @@ export function renderMotionFrame(opts: RenderFrameOptions): void {
     drawSubtitles(ctx, width, height, block.spokenText, p, palette.accent, subtitlePosition);
   }
 
+  // Subtle CRT scanlines + vignette pass matching showcase aesthetic
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  for (let sy = 0; sy < height; sy += 4) {
+    ctx.fillRect(0, sy, width, 1);
+  }
+
   ctx.restore();
 }
 
@@ -828,13 +834,15 @@ function drawSubtitles(
   const fontSize = Math.round(minDim * 0.042);
   ctx.save();
   ctx.font = `600 ${fontSize}px Geist, system-ui, sans-serif`;
-  const textWidths = visibleWords.map((word) => ctx.measureText(word + ' ').width);
-  const totalW = textWidths.reduce((a, b) => a + b, 0);
+  const spaceW = Math.round(fontSize * 0.35);
+  const textWidths = visibleWords.map((word) => ctx.measureText(word).width);
+  const totalW =
+    textWidths.reduce((a, b) => a + b, 0) + Math.max(0, visibleWords.length - 1) * spaceW;
   const padX = minDim * 0.03;
   const boxH = fontSize * 1.55;
   const boxY = position === 'center' ? h * 0.5 - boxH / 2 : h * 0.86 - boxH / 2;
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
   drawRoundedRect(ctx, (w - totalW) / 2 - padX, boxY, totalW + padX * 2, boxH, minDim * 0.02);
   ctx.fill();
 
@@ -845,7 +853,7 @@ function drawSubtitles(
     const isCurrent = chunkStart + i === activeIdx;
     ctx.fillStyle = isCurrent ? accent : '#FFFFFF';
     ctx.fillText(word, curX, boxY + boxH / 2);
-    curX += textWidths[i];
+    curX += textWidths[i] + spaceW;
   });
   ctx.restore();
 }

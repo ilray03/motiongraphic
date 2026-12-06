@@ -1,0 +1,759 @@
+{
+  "timestamp": "2026-12-06T11:29:08.341Z",
+  "overallAvg": 93,
+  "levelSummary": [
+    {
+      "level": 1,
+      "count": 6,
+      "avg": 93,
+      "passed": true
+    },
+    {
+      "level": 2,
+      "count": 6,
+      "avg": 93,
+      "passed": true
+    },
+    {
+      "level": 3,
+      "count": 6,
+      "avg": 93,
+      "passed": true
+    },
+    {
+      "level": 4,
+      "count": 6,
+      "avg": 93,
+      "passed": true
+    },
+    {
+      "level": 5,
+      "count": 6,
+      "avg": 93,
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "id": "b01",
+      "level": 1,
+      "prompt": "Titre minimaliste centré sur fond sombre avec lueur safran et apparition sur 'studio'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b01\\render_1080p.mp4",
+      "renderMs": 3055
+    },
+    {
+      "id": "b02",
+      "level": 1,
+      "prompt": "Texte cinétique mot par mot avec barre safran qui s'élargit sur 'alive'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "renderMs": 2128
+    },
+    {
+      "id": "b03",
+      "level": 1,
+      "prompt": "Transition cinétique propre suivie d'un titre percutant sur 'synchronized'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "renderMs": 2228
+    },
+    {
+      "id": "b04",
+      "level": 1,
+      "prompt": "Fond grille perspective sombre avec titre audacieux sur 'first video'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "renderMs": 2256
+    },
+    {
+      "id": "b05",
+      "level": 1,
+      "prompt": "Apparition douce du texte 'blank page' avec lueur radiale dorée.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "renderMs": 2148
+    },
+    {
+      "id": "b06",
+      "level": 1,
+      "prompt": "Typographie éditoriale contrastée sur fond noir avec surlignage sur 'clear'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop"
+      ],
+      "renderMs": 2185
+    },
+    {
+      "id": "b07",
+      "level": 2,
+      "prompt": "Un graphique en barres animé monte progressivement, sur 'three hundred' la dernière barre s'illumine en safran.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "renderMs": 1989
+    },
+    {
+      "id": "b08",
+      "level": 2,
+      "prompt": "Un globe 3D filaire tourne au centre pendant que les mots 'one hundred languages' apparaissent.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "globe-3d-wireframe"
+      ],
+      "renderMs": 2178
+    },
+    {
+      "id": "b09",
+      "level": 2,
+      "prompt": "Un curseur animé traverse l'écran et clique sur 'export' au moment du mot.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "renderMs": 2211
+    },
+    {
+      "id": "b10",
+      "level": 2,
+      "prompt": "Effet glitch chromatique RGB qui secoue l'écran sur le mot 'glitch'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "glitch-chromatic"
+      ],
+      "renderMs": 2110
+    },
+    {
+      "id": "b11",
+      "level": 2,
+      "prompt": "Graphique statistique animé avec focus sur le mot 'metric' synchronisé à la voix.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "animated-bar-chart"
+      ],
+      "renderMs": 2148
+    },
+    {
+      "id": "b12",
+      "level": 2,
+      "prompt": "Une interface timeline claire défile pendant que le mot 'organized' s'affiche.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network"
+      ],
+      "renderMs": 1947
+    },
+    {
+      "id": "b13",
+      "level": 3,
+      "prompt": "Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b13\\render_1080p.mp4",
+      "renderMs": 2323
+    },
+    {
+      "id": "b14",
+      "level": 3,
+      "prompt": "Dézoom : la scène était sur un téléphone, lui-même dans un After Effects poussiéreux couvert de toiles d'araignée.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b14\\render_1080p.mp4",
+      "renderMs": 1102
+    },
+    {
+      "id": "b15",
+      "level": 3,
+      "prompt": "Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu'à un nuage.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b15\\render_1080p.mp4",
+      "renderMs": 2029
+    },
+    {
+      "id": "b16",
+      "level": 3,
+      "prompt": "Un chat sur une licorne géante tire à la mitrailleuse, des lasers sortent de ses yeux. Sur le mot 'absolument', le mot s'écrase contre la montagne ; sur 'parfait', il la détruit.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b16\\render_1080p.mp4",
+      "renderMs": 2796
+    },
+    {
+      "id": "b17",
+      "level": 3,
+      "prompt": "Globe 3D filaire avec câbles lumineux reliés à un nuage sur 'servers'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "globe-3d-wireframe"
+      ],
+      "renderMs": 2118
+    },
+    {
+      "id": "b18",
+      "level": 3,
+      "prompt": "Un curseur dépose une icône sur une interface After Effects poussiéreuse puis glitch sur 'broken'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles",
+        "glitch-chromatic"
+      ],
+      "renderMs": 1343
+    },
+    {
+      "id": "b19",
+      "level": 4,
+      "prompt": "Personnage de journal en feu qui panique devant un graphique en barres montant sur 'skyrocket'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles",
+        "animated-bar-chart"
+      ],
+      "renderMs": 2111
+    },
+    {
+      "id": "b20",
+      "level": 4,
+      "prompt": "Robot IA avec loupe inspectant une timeline perturbée par un glitch chromatique sur 'glitch'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "glitch-chromatic"
+      ],
+      "renderMs": 1993
+    },
+    {
+      "id": "b21",
+      "level": 4,
+      "prompt": "Chat sur licorne tirant des lasers puis dézoom caméra vers une interface timeline poussiéreuse avec toiles d'araignée.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter",
+        "robot-inspector-loupe",
+        "cloud-cables-network"
+      ],
+      "renderMs": 1739
+    },
+    {
+      "id": "b22",
+      "level": 4,
+      "prompt": "Câbles lumineux connectés au nuage alimentant un globe 3D filaire et un graphique statistique.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "animated-bar-chart",
+        "globe-3d-wireframe"
+      ],
+      "renderMs": 2027
+    },
+    {
+      "id": "b23",
+      "level": 4,
+      "prompt": "Montagne destructible qui se fissure sur 'crashes' puis explose en débris sur 'shatters'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter"
+      ],
+      "renderMs": 2565
+    },
+    {
+      "id": "b24",
+      "level": 4,
+      "prompt": "Interface After Effects couverte de toiles d'araignée où un curseur dépose une flamme qui embrase l'écran.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "renderMs": 1352
+    },
+    {
+      "id": "b25",
+      "level": 5,
+      "prompt": "Dézoom sur un After Effects poussiéreux couvert de toiles d'araignée qui explose vers un chat sur licorne tirant des lasers.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter"
+      ],
+      "renderMs": 1842
+    },
+    {
+      "id": "b26",
+      "level": 5,
+      "prompt": "Robot IA à loupe connecté au nuage par des câbles au-dessus d'un globe 3D et d'un graphique en barres.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "animated-bar-chart",
+        "globe-3d-wireframe"
+      ],
+      "renderMs": 1982
+    },
+    {
+      "id": "b27",
+      "level": 5,
+      "prompt": "Un curseur dépose une flamme sur un personnage de journal qui panique pendant que 'precise' s'écrase.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "newspaper-character",
+        "cursor-drag-drop",
+        "fire-panic-particles"
+      ],
+      "renderMs": 2260
+    },
+    {
+      "id": "b28",
+      "level": 5,
+      "prompt": "Chat sur licorne tirant des lasers vers une montagne destructible avec explosion sur 'smash' et globe 3D.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "unicorn-cat-laser",
+        "mountain-destructible",
+        "word-crash-impact",
+        "explosion-shatter",
+        "globe-3d-wireframe"
+      ],
+      "renderMs": 2486
+    },
+    {
+      "id": "b29",
+      "level": 5,
+      "prompt": "Dézoom caméra continu révélant un robot IA avec loupe, câbles vers un nuage et graphique en barres.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 89,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "camera-zoom-out-nested",
+        "after-effects-dusty-cobwebs",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "animated-bar-chart"
+      ],
+      "renderMs": 1192
+    },
+    {
+      "id": "b30",
+      "level": 5,
+      "prompt": "Scène finale cohérente : globe 3D filaire, graphique safran, robot inspecteur et transition flash sur 'ten eighty p'.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "kinetic-transition-wipe",
+        "word-kinetic-pop",
+        "robot-inspector-loupe",
+        "cloud-cables-network",
+        "animated-bar-chart",
+        "globe-3d-wireframe"
+      ],
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b30\\render_1080p.mp4",
+      "renderMs": 2025
+    }
+  ]
+}

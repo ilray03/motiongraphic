@@ -140,7 +140,7 @@ export const EditStep: React.FC<EditStepProps> = ({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: 15, display: 'flex', alignItems: 'center', gap: 6 }}>
               <MessageSquarePlus size={15} style={{ color: 'var(--accent)' }} />
-              Frame revision (free)
+              Redo this block (frame feedback)
             </h3>
             {activeBlock && (
               <span className="mono" style={{ fontSize: 12, color: 'var(--mute)' }}>
@@ -151,8 +151,8 @@ export const EditStep: React.FC<EditStepProps> = ({
           </div>
           <p style={{ fontSize: 13, color: 'var(--fg3)' }}>
             Leave a note on this exact frame (e.g. &ldquo;Give him a fake mustache&rdquo;,
-            &ldquo;Bigger title, slower&rdquo;, &ldquo;Add globe&rdquo;) to update the scene graph
-            immediately.
+            &ldquo;Bigger title, slower&rdquo;, &ldquo;Add globe&rdquo;) and redo the block
+            with style memory saved.
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <input
@@ -162,7 +162,7 @@ export const EditStep: React.FC<EditStepProps> = ({
               onChange={(e) => setRevText(e.target.value)}
             />
             <button type="submit" className="btn p">
-              Apply
+              Redo this block
             </button>
           </div>
           {activeBlock && activeBlock.revisions.length > 0 && (

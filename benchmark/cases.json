@@ -1,0 +1,182 @@
+[
+  {
+    "id": "b01",
+    "level": 1,
+    "spoken": "Welcome to your automated motion design studio.",
+    "prompt": "Titre minimaliste centré sur fond sombre avec lueur safran et apparition sur 'studio'."
+  },
+  {
+    "id": "b02",
+    "level": 1,
+    "spoken": "Write one sentence and watch the screen come alive.",
+    "prompt": "Texte cinétique mot par mot avec barre safran qui s'élargit sur 'alive'."
+  },
+  {
+    "id": "b03",
+    "level": 1,
+    "spoken": "Every cut stays crisp and synchronized to your voice.",
+    "prompt": "Transition cinétique propre suivie d'un titre percutant sur 'synchronized'."
+  },
+  {
+    "id": "b04",
+    "level": 1,
+    "spoken": "No keyframes needed to build your first video.",
+    "prompt": "Fond grille perspective sombre avec titre audacieux sur 'first video'."
+  },
+  {
+    "id": "b05",
+    "level": 1,
+    "spoken": "Start from a blank page or drop your audio file.",
+    "prompt": "Apparition douce du texte 'blank page' avec lueur radiale dorée."
+  },
+  {
+    "id": "b06",
+    "level": 1,
+    "spoken": "Clean typography makes every explanation clear.",
+    "prompt": "Typographie éditoriale contrastée sur fond noir avec surlignage sur 'clear'."
+  },
+  {
+    "id": "b07",
+    "level": 2,
+    "spoken": "Our retention jumped three hundred percent in one month.",
+    "prompt": "Un graphique en barres animé monte progressivement, sur 'three hundred' la dernière barre s'illumine en safran."
+  },
+  {
+    "id": "b08",
+    "level": 2,
+    "spoken": "Creators around the world publish in one hundred languages.",
+    "prompt": "Un globe 3D filaire tourne au centre pendant que les mots 'one hundred languages' apparaissent."
+  },
+  {
+    "id": "b09",
+    "level": 2,
+    "spoken": "Just click the export button and wait three seconds.",
+    "prompt": "Un curseur animé traverse l'écran et clique sur 'export' au moment du mot."
+  },
+  {
+    "id": "b10",
+    "level": 2,
+    "spoken": "Bad automated videos feel like cheap digital glitch.",
+    "prompt": "Effet glitch chromatique RGB qui secoue l'écran sur le mot 'glitch'."
+  },
+  {
+    "id": "b11",
+    "level": 2,
+    "spoken": "Every spoken metric pops right on the beat.",
+    "prompt": "Graphique statistique animé avec focus sur le mot 'metric' synchronisé à la voix."
+  },
+  {
+    "id": "b12",
+    "level": 2,
+    "spoken": "Your timeline stays organized from start to finish.",
+    "prompt": "Une interface timeline claire défile pendant que le mot 'organized' s'affiche."
+  },
+  {
+    "id": "b13",
+    "level": 3,
+    "spoken": "Drop a flame directly on the character and watch him panic.",
+    "prompt": "Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique."
+  },
+  {
+    "id": "b14",
+    "level": 3,
+    "spoken": "Nobody touched this legacy timeline in five years.",
+    "prompt": "Dézoom : la scène était sur un téléphone, lui-même dans un After Effects poussiéreux couvert de toiles d'araignée."
+  },
+  {
+    "id": "b15",
+    "level": 3,
+    "spoken": "This AI agent inspects every track and connects to the cloud.",
+    "prompt": "Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu'à un nuage."
+  },
+  {
+    "id": "b16",
+    "level": 3,
+    "spoken": "The results look absolutely perfect on the first try.",
+    "prompt": "Un chat sur une licorne géante tire à la mitrailleuse, des lasers sortent de ses yeux. Sur le mot 'absolument', le mot s'écrase contre la montagne ; sur 'parfait', il la détruit."
+  },
+  {
+    "id": "b17",
+    "level": 3,
+    "spoken": "Watch our global servers scale up without any lag.",
+    "prompt": "Globe 3D filaire avec câbles lumineux reliés à un nuage sur 'servers'."
+  },
+  {
+    "id": "b18",
+    "level": 3,
+    "spoken": "Even broken legacy tools get replaced in one click.",
+    "prompt": "Un curseur dépose une icône sur une interface After Effects poussiéreuse puis glitch sur 'broken'."
+  },
+  {
+    "id": "b19",
+    "level": 4,
+    "spoken": "The newspaper host burns while analytics skyrocket behind him.",
+    "prompt": "Personnage de journal en feu qui panique devant un graphique en barres montant sur 'skyrocket'."
+  },
+  {
+    "id": "b20",
+    "level": 4,
+    "spoken": "Our AI robot scans the glitch and fixes the timeline.",
+    "prompt": "Robot IA avec loupe inspectant une timeline perturbée par un glitch chromatique sur 'glitch'."
+  },
+  {
+    "id": "b21",
+    "level": 4,
+    "spoken": "Zoom out from the laser battle straight into the editor.",
+    "prompt": "Chat sur licorne tirant des lasers puis dézoom caméra vers une interface timeline poussiéreuse avec toiles d'araignée."
+  },
+  {
+    "id": "b22",
+    "level": 4,
+    "spoken": "Cloud cables power up a global network of charts.",
+    "prompt": "Câbles lumineux connectés au nuage alimentant un globe 3D filaire et un graphique statistique."
+  },
+  {
+    "id": "b23",
+    "level": 4,
+    "spoken": "When the word crashes down the mountain shatters completely.",
+    "prompt": "Montagne destructible qui se fissure sur 'crashes' puis explose en débris sur 'shatters'."
+  },
+  {
+    "id": "b24",
+    "level": 4,
+    "spoken": "A cursor drops fire onto the dusty timeline and clears the cobwebs.",
+    "prompt": "Interface After Effects couverte de toiles d'araignée où un curseur dépose une flamme qui embrase l'écran."
+  },
+  {
+    "id": "b25",
+    "level": 5,
+    "spoken": "From dusty keyframes to AI-powered laser unicorns in seconds.",
+    "prompt": "Dézoom sur un After Effects poussiéreux couvert de toiles d'araignée qui explose vers un chat sur licorne tirant des lasers."
+  },
+  {
+    "id": "b26",
+    "level": 5,
+    "spoken": "Our robot inspects global growth while the character celebrates.",
+    "prompt": "Robot IA à loupe connecté au nuage par des câbles au-dessus d'un globe 3D et d'un graphique en barres."
+  },
+  {
+    "id": "b27",
+    "level": 5,
+    "spoken": "Every single word triggers precise motion and crisp subtitles.",
+    "prompt": "Un curseur dépose une flamme sur un personnage de journal qui panique pendant que 'precise' s'écrase."
+  },
+  {
+    "id": "b28",
+    "level": 5,
+    "spoken": "Smash through creative limits and ship your video today.",
+    "prompt": "Chat sur licorne tirant des lasers vers une montagne destructible avec explosion sur 'smash' et globe 3D."
+  },
+  {
+    "id": "b29",
+    "level": 5,
+    "spoken": "Seamless camera motion ties charts, robots, and cloud together.",
+    "prompt": "Dézoom caméra continu révélant un robot IA avec loupe, câbles vers un nuage et graphique en barres."
+  },
+  {
+    "id": "b30",
+    "level": 5,
+    "spoken": "Broadcast quality motion design rendered fast at ten eighty p.",
+    "prompt": "Scène finale cohérente : globe 3D filaire, graphique safran, robot inspecteur et transition flash sur 'ten eighty p'."
+  }
+]
