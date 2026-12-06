@@ -321,6 +321,156 @@
       },
       "exampleRender": "benchmark/renders/ex-transition.png",
       "score": 92
+    },
+    {
+      "id": "hud-glass-panel",
+      "name": "HUD Glass Panel (Style A)",
+      "description": "Glassmorphic HUD card with glowing rim light, blue/orange status pill, and subtle float.",
+      "tags": [
+        "hud",
+        "glass",
+        "panel",
+        "explainer",
+        "status",
+        "alert"
+      ],
+      "params": {
+        "title": "string",
+        "subtitle": "string",
+        "isWarning": "boolean"
+      },
+      "exampleRender": "benchmark/renders/ex-hud.png",
+      "score": 92
+    },
+    {
+      "id": "mascot-rig",
+      "name": "Mascot Rig with Emotions",
+      "description": "Animated mascot with blinking eyes, idle bounce, and happy/curious/panic/proud emotions.",
+      "tags": [
+        "mascot",
+        "emotion",
+        "happy",
+        "panic",
+        "robot",
+        "character"
+      ],
+      "params": {
+        "emotion": "'happy'|'curious'|'panic'|'proud'",
+        "hasMustache": "boolean"
+      },
+      "exampleRender": "benchmark/renders/ex-mascot.png",
+      "score": 92
+    },
+    {
+      "id": "chip-macro",
+      "name": "CPU/RAM Copper Trace Macro",
+      "description": "Macro silicon die with radiating copper traces and animated data pulses.",
+      "tags": [
+        "cpu",
+        "ram",
+        "chip",
+        "hardware",
+        "circuit",
+        "macro"
+      ],
+      "params": {
+        "label": "string",
+        "accent": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-chip.png",
+      "score": 92
+    },
+    {
+      "id": "terminal-code",
+      "name": "Terminal Code Typing + Yellow Keyword",
+      "description": "Terminal card with live character typing, blinking cursor, and one yellow highlighted keyword.",
+      "tags": [
+        "terminal",
+        "code",
+        "script",
+        "json",
+        "cli"
+      ],
+      "params": {
+        "keyword": "string",
+        "accent": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-terminal.png",
+      "score": 92
+    },
+    {
+      "id": "fake-ui-prompt",
+      "name": "Perspective Fake UI (Prompt/Timeline/Notif)",
+      "description": "2.5D angled violet/indigo prompt box, waveform timeline, or notification stack.",
+      "tags": [
+        "prompt",
+        "ui",
+        "timeline",
+        "notifications",
+        "perspective"
+      ],
+      "params": {
+        "variant": "'prompt'|'timeline'|'notifications'",
+        "tiltDeg": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-fake-ui.png",
+      "score": 92
+    },
+    {
+      "id": "device-frame",
+      "name": "Pop Device Frame Insert",
+      "description": "Phone, handheld console, or monitor frame with glowing outline and pop label pill.",
+      "tags": [
+        "phone",
+        "console",
+        "monitor",
+        "device",
+        "insert",
+        "pop"
+      ],
+      "params": {
+        "device": "'phone'|'console'|'monitor'",
+        "label": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-device.png",
+      "score": 92
+    },
+    {
+      "id": "counter-chart",
+      "name": "Animated Counter & Bar Chart",
+      "description": "Smooth counter rollup paired with animated rising bars.",
+      "tags": [
+        "chart",
+        "counter",
+        "metric",
+        "percent",
+        "grow",
+        "numbers"
+      ],
+      "params": {
+        "values": "number[]",
+        "accent": "string"
+      },
+      "exampleRender": "benchmark/renders/ex-counter.png",
+      "score": 92
+    },
+    {
+      "id": "particles-burst",
+      "name": "Confetti & Sparks Burst",
+      "description": "Deterministic particle burst synced to hit word timestamp.",
+      "tags": [
+        "confetti",
+        "sparks",
+        "particles",
+        "success",
+        "burst"
+      ],
+      "params": {
+        "mode": "'confetti'|'sparks'",
+        "startMs": "number"
+      },
+      "exampleRender": "benchmark/renders/ex-particles.png",
+      "score": 92
     }
   ]
 }

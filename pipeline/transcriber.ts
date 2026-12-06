@@ -86,28 +86,33 @@ $events | ConvertTo-Json -Compress | Set-Content -Path '${eventsPath.replace(/'/
 
     if (fs.existsSync(outWavPath) && fs.statSync(outWavPath).size > 1024 && fs.existsSync(eventsPath)) {
       const durationMs = getAudioDurationMs(outWavPath);
-      const raw = JSON.parse(fs.readFileSync(eventsPath, 'utf8').replace(/^\uFEFF/, '')) as
-        | Array<{ word: string; startMs: number }>
-        | { word: string; startMs: number };
-      const arr = Array.isArray(raw) ? raw : [raw];
+      const rawText = fs.readFileSync(eventsPath, 'utf8').replace(/^\uFEFF/, '').trim();
+      const expectedTokens = text.trim().split(/\s+/).filter(Boolean).length;
+      if (rawText) {
+        const raw = JSON.parse(rawText) as
+          | Array<{ word: string; startMs: number }>
+          | { word: string; startMs: number };
+        const arr = Array.isArray(raw) ? raw : [raw];
+        if (arr.length >= Math.max(1, Math.floor(expectedTokens * 0.5))) {
+          const words: WordTimestamp[] = arr.map((item, idx) => {
+            const nextStart = arr[idx + 1]?.startMs ?? durationMs;
+            return {
+              word: item.word,
+              startMs: item.startMs,
+              endMs: Math.max(item.startMs + 80, nextStart),
+            };
+          });
 
-      const words: WordTimestamp[] = arr.map((item, idx) => {
-        const nextStart = arr[idx + 1]?.startMs ?? durationMs;
-        return {
-          word: item.word,
-          startMs: item.startMs,
-          endMs: Math.max(item.startMs + 80, nextStart),
-        };
-      });
-
-      const result: TranscriptionResult = {
-        text,
-        durationMs,
-        words,
-        source: 'tts-timestamps',
-      };
-      fs.writeFileSync(eventsPath, JSON.stringify(result, null, 2));
-      return result;
+          const result: TranscriptionResult = {
+            text,
+            durationMs,
+            words,
+            source: 'tts-timestamps',
+          };
+          fs.writeFileSync(eventsPath, JSON.stringify(result, null, 2));
+          return result;
+        }
+      }
     }
   } catch {
     if (fs.existsSync(outWavPath) && fs.statSync(outWavPath).size < 1024) {
@@ -119,7 +124,7 @@ $events | ConvertTo-Json -Compress | Set-Content -Path '${eventsPath.replace(/'/
   const tokens = text.split(/\s+/).filter(Boolean);
   let cursorMs = 150;
   const words: WordTimestamp[] = tokens.map((word) => {
-    const cleanLen = Math.max(2, word.replace(/[^a-zà-ÿ0-9]/gi, '').length);
+    const cleanLen = Math.max(2, word.replace(/[^\p{L}\p{N}]/gu, '').length);
     const durMs = Math.round(140 + cleanLen * 36);
     const startMs = cursorMs;
     const endMs = startMs + durMs;

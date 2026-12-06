@@ -1,26 +1,27 @@
-# MEMORY.md — Pipeline d'Animation Motion Design par IA
+# MEMORY.md — MotionForge Persistent Engineering Memory
 
-## Prochaine action
-- Tous les niveaux dépassent 85/100 (moyenne 93/100). Ajouter GEMINI_API_KEY dans .env pour activer la critique multimodale Gemini sur les keyframes et enrichir davantage la bibliothèque.
+## Next Action
+- **Iteration 2**: Run `npm run benchmark` (without `--local`) using live Gemini multimodal keyframe critique (`pipeline/critic.ts`) on the 20 EN/FR/AR cases, inspect `mf10` & `mf16` (lowest at `90/100`) to add dedicated character/notification critique motifs, and wire real `flow_inbox/` sample clip stitching into `dslRenderer.ts` video compositing.
 
-## Décision d'architecture (validée)
-### Choix technologique pour la génération d'animation : **HTML + SVG + Canvas 2D / CSS Keyframes rendu image par image avec Playwright (`playwright-core` + Chrome local) → FFmpeg 1080p**
-**Justification :**
-1. **Zéro surcharge de compilation par bloc** : contrairement à un bundle Remotion/Webpack complet recompilé à chaque essai de la boucle de critique (jusqu'à 5 essais × 30 blocs = 150 rendus), une scène HTML/SVG/JS autonome s'injecte instantanément dans Chromium via `page.setContent()` et expose une fonction déterministe `window.__renderAtTime(tMs)` pilotée image par image.
-2. **Déterminisme parfait (frame-accurate)** : `window.__renderAtTime(tMs)` calcule l'état exact de chaque calque, particule, caméra et mot horodaté à `t = frame / fps` (30 fps en `1920×1080`). Aucun décalage temporel dû au temps réel du navigateur.
-3. **Expressivité maximale pour le LLM** : Gemini génère plus facilement du HTML/SVG/JS propre réutilisant nos primitives testées (`library/components.json` + runtime `library/motion-runtime.js`) avec synchronisation directe sur `wordTimestamps`.
-4. **Exécution 100% locale et gratuite** : Chrome déjà présent (`C:\Program Files\Google\Chrome\Application\chrome.exe`) + `ffmpeg.exe` (`C:\ffmpeg\bin\ffmpeg.exe`) — aucun navigateur supplémentaire à télécharger.
+## Current Verified Status
+- **Tests (`npm test`)**: 11/11 passing (`src/engine/__tests__/engine.test.ts` 5 tests + `pipeline/__tests__/pipeline.test.ts` 6 tests).
+- **Production Build (`npm run build`)**: `tsc -b && vite build` clean (`0` errors).
+- **20-Case Multilingual Benchmark (`npm run benchmark -- --local`)**:
+  - Overall average: **93/100** (`mf01–mf20`, Levels 1–5 all `>= 90/100`, lowest: `mf10` & `mf16` at `90/100`).
+  - Quality Gates: **20/20 PASS** (`offset=0f`, continuous camera motion, safe margins verified for `1920x1080` and `1080x1920`).
+  - Audio Mastering (`mf01`, `mf04`, `mf13`, `mf19`, `mf20`): **-14 LUFS** integrated loudness via FFmpeg `sidechaincompress` ducking + `loudnorm`.
 
-## Décisions face aux contraintes détectées
-- **Python / faster-whisper** : Python n'étant pas installé sur la machine (seulement le stub Windows Store), la transcription locale est architecturée en deux couches :
-  1. Adapter Node/CLI pour `faster-whisper` (si `python`/`uv` est disponible) ou Whisper local, **et**
-  2. Générateur d'horodatage par alignement mot-à-mot + synthèse vocale Windows SAPI5 (`System.Speech`) qui enregistre les timestamps exacts (`SpeakProgress`) pour le banc de test `/benchmark`, ainsi qu'un moteur d'alignement script/voix (`pipeline/aligner.ts`) qui supprime répétitions, hésitations et faux départs.
-- **Clé API Gemini (`.env`)** : Aucun fichier `.env` n'est encore présent sur le disque. Le client Gemini (`pipeline/gemini.ts`) lit `GEMINI_API_KEY` depuis `.env` avec file d'attente, cache disque (`pipeline/.cache/`), et retry exponentiel (429/5xx). Tant que `GEMINI_API_KEY` est absent, le mode local déterministe (`local-procedural`) génère les scènes HTML/SVG/Canvas et exécute l'évaluateur multimodal structurel/pixel sur les images clés extraites par FFmpeg, afin que toute la boucle reste fonctionnelle sans blocage.
+## Architecture Implemented
+- **Validated Scene DSL (`pipeline/sceneDsl.ts` + `pipeline/dslRenderer.ts`)**: LLM outputs strict JSON (`motionforge.dsl/1`) validated & auto-repaired against `SCENE_DSL_JSON_SCHEMA`; rendered deterministically via `library/motion-runtime.js` with 2.5D parallax (`zDepth`), temporal supersampling motion blur, and `0.4–0.8 s` anchored transitions.
+- **Visual Languages A–D & RTL Arabic**: Full support for Neon HUD (`A`), Cinematic Gold (`B`), Perspective Fake UI (`C`), Pop Device Inserts (`D`), plus `dir="rtl"` Arabic kinetic subtitles (`Cairo`/`Tajawal` stack).
+- **Audio & Flow (`pipeline/audioMixer.ts`, `pipeline/flowInbox.ts`)**: Procedural free SFX + music bed fallback, FFmpeg sidechain ducking + `-14 LUFS`, `flow_inbox/` clip re-timing, and ASCII English Google Flow prompt export (`"no speech, no subtitles, no text"`).
+- **Studio UI Bridge (`vite.config.ts`, `pipeline/bridgeServer.ts`, `src/`)**: Browser UI calls `/api/pipeline/*` and `/api/style-memory` for live block generation, frame revisions (`style-memory.json` learning), Magic Mode SFX, and Flow prompt export.
 
-## Ce qui marche
-- `C:\ffmpeg\bin\ffmpeg.exe` et `ffprobe.exe` vérifiés.
-- `C:\Program Files\Google\Chrome\Application\chrome.exe` vérifié.
-- Synthèse vocale Windows `Microsoft Zira Desktop` vérifiée avec événements d'horodatage mot à mot.
+## Reference Study & Constraints
+- Verified `@v2f` (`MqX07QDwR_U`) and `@overfl-0-w` (*overfl0w — par V2F*, motion design by Elsa Fabre) via web search.
+- Sandbox has no outbound network for `yt-dlp` / headless YouTube capture, and `python.exe` is the Windows Store stub (`yt-dlp` not installed). Per project instructions, `STYLE_BIBLE.md` quantifies the baseline measurements until local clips are placed in `/reference`.
 
-## Ce qui échoue / À surveiller
-- En attente de `GEMINI_API_KEY` dans `.env` pour activer la génération LLM et la critique multimodale Gemini sur les images clés (fallback local actif en attendant).
+## Techniques Learned
+1. **Visual inspection catches layout collisions invisible to structural metrics**: Inspecting rendered PNGs (`mf04`, `mf08`, `mf10`, `mf16`) revealed that adding a fallback `hud-glass-panel` when `layers.length < 3` stacked a glass box directly over `chip-macro`, `newspaper-panic`, and `fake-ui-notifications`. Restricting fallback HUD insertion to `layers.length < 2` eliminated all center collisions.
+2. **Kinetic word pop spacing**: Scaling the active spoken word by `1.1x` around its center without reserving `rawW * 1.12` in layout spacing caused highlighted words to touch neighbors; reserving `1.12x` width + `26px` gap fixed Latin & Arabic RTL subtitle readability.
+3. **Word-boundary truncation + RTL detection**: Truncating card subtitles at word boundaries (`replace(/\s+\S*$/, '')`) and setting `ctx.direction = 'rtl'` on Arabic strings prevents mid-word clipping.

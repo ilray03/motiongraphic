@@ -23,6 +23,17 @@ describe('motion studio compiler & exporters', () => {
 
     const mentions = extractAssetMentions(idea);
     expect(mentions).toEqual(['@brand_logo']);
+
+    const exact = extractQuotedTriggers(
+      'On "perfect", trigger explosion.',
+      'This makes your edit look absolutely perfect.',
+      [
+        { word: 'This', startMs: 0, endMs: 180 },
+        { word: 'perfect.', startMs: 1350, endMs: 1900 },
+      ],
+      2000,
+    );
+    expect(exact).toEqual([{ phrase: 'perfect', frac: 0.675 }]);
   });
 
   it('compiles a prompt and revisions into a procedural SceneGraph', () => {

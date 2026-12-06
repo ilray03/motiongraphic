@@ -6,10 +6,12 @@ import {
   Pause,
   Play,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import type { LibraryAsset, Project, StoryboardBlock, StylePreset } from '../../types/project';
 import { MotionPreviewCanvas } from '../MotionPreviewCanvas';
 import { compileBlockProcedural } from '../../engine/motionCompiler';
+import { generateBlockViaPipeline, reviseBlockViaPipeline } from '../../engine/pipelineClient';
 
 interface EditStepProps {
   project: Project;
@@ -29,6 +31,8 @@ export const EditStep: React.FC<EditStepProps> = ({
   const [playing, setPlaying] = useState(true);
   const [currentTimeS, setCurrentTimeS] = useState(0);
   const [revText, setRevText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [statusNote, setStatusNote] = useState('');
 
   const totalDurS =
     project.blocks.length > 0 ? project.blocks[project.blocks.length - 1].endS : 5;
@@ -37,39 +41,105 @@ export const EditStep: React.FC<EditStepProps> = ({
     project.blocks.find((b) => currentTimeS >= b.startS && currentTimeS <= b.endS) ||
     project.blocks[0];
 
-  const recompileAll = () => {
-    const next = project.blocks.map((b) => ({
+  const applyGeneratedResult = (
+    b: StoryboardBlock,
+    res: Awaited<ReturnType<typeof generateBlockViaPipeline>>,
+  ): StoryboardBlock => {
+    const compiledScene = compileBlockProcedural(b, stylePreset);
+    if (!res) {
+      return { ...b, status: 'ready', compiledScene };
+    }
+    return {
       ...b,
-      status: 'ready' as const,
-      compiledScene: compileBlockProcedural(b, stylePreset),
-    }));
-    onUpdateBlocks(next);
+      status: 'ready',
+      compiledScene,
+      wordTimestamps: res.words,
+      generatedDrawBody: res.drawBody,
+      generatedHtml: res.html,
+      critiqueScore: res.critique.average,
+      componentsUsed: res.componentsUsed,
+      generatorKind: res.generator,
+    };
   };
 
-  const applyRevision = (e: React.FormEvent) => {
+  const recompileAll = async () => {
+    setBusy(true);
+    setStatusNote('Generating & critiquing all blocks...');
+    try {
+      const next = await Promise.all(
+        project.blocks.map(async (b) => {
+          const res = await generateBlockViaPipeline(b, stylePreset, false);
+          return applyGeneratedResult(b, res);
+        }),
+      );
+      onUpdateBlocks(next);
+      const aiCount = next.filter((b) => b.generatedDrawBody).length;
+      setStatusNote(
+        aiCount > 0
+          ? `Compiled ${aiCount}/${next.length} blocks via AI Motion Pipeline`
+          : 'Compiled all blocks locally',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const generateActiveWithVisualCritique = async () => {
+    if (!activeBlock) return;
+    setBusy(true);
+    setStatusNote(`Running AI scene + critique on Block ${activeBlock.order + 1}...`);
+    try {
+      const res = await generateBlockViaPipeline(activeBlock, stylePreset, true);
+      const next = project.blocks.map((b) =>
+        b.id === activeBlock.id ? applyGeneratedResult(b, res) : b,
+      );
+      onUpdateBlocks(next);
+      setStatusNote(
+        res
+          ? `Block ${activeBlock.order + 1}: ${res.critique.average}/100 (${res.generator}, ${res.attempts} try)`
+          : 'Compiled block locally',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyRevision = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeBlock || !revText.trim()) return;
+    const note = revText.trim();
     const atS = Number(Math.max(0, currentTimeS - activeBlock.startS).toFixed(2));
-    const next = project.blocks.map((b) => {
-      if (b.id !== activeBlock.id) return b;
-      const updated: StoryboardBlock = {
-        ...b,
-        revisions: [
-          ...b.revisions,
-          {
-            id: `rev-${Date.now()}`,
-            atS,
-            text: revText.trim(),
-            applied: true,
-            createdAt: new Date().toISOString(),
-          },
-        ],
-      };
-      updated.compiledScene = compileBlockProcedural(updated, stylePreset);
-      return updated;
-    });
-    onUpdateBlocks(next);
+    const revisionObj = {
+      id: `rev-${Date.now()}`,
+      atS,
+      text: note,
+      applied: true,
+      createdAt: new Date().toISOString(),
+    };
+    const updatedBlock: StoryboardBlock = {
+      ...activeBlock,
+      revisions: [...activeBlock.revisions, revisionObj],
+    };
+
+    setBusy(true);
     setRevText('');
+    setStatusNote(`Rewriting Block ${activeBlock.order + 1} @ ${atS}s & saving style preference...`);
+    try {
+      const res = await reviseBlockViaPipeline(updatedBlock, stylePreset, {
+        atS,
+        text: note,
+      });
+      const finalBlock = applyGeneratedResult(updatedBlock, res);
+      const next = project.blocks.map((b) => (b.id === activeBlock.id ? finalBlock : b));
+      onUpdateBlocks(next);
+      setStatusNote(
+        res
+          ? `Block ${activeBlock.order + 1} updated (${res.critique.average}/100) · Style memory learned!`
+          : 'Revision applied locally',
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const compiled =
@@ -112,13 +182,37 @@ export const EditStep: React.FC<EditStepProps> = ({
           <span className="mono" style={{ fontSize: 13 }}>
             {currentTimeS.toFixed(1)}s / {totalDurS.toFixed(1)}s
           </span>
-          <button type="button" className="btn" onClick={recompileAll}>
-            <RefreshCw size={14} /> Recompile all
+          <button type="button" className="btn" disabled={busy} onClick={() => void recompileAll()}>
+            <RefreshCw size={14} /> {busy ? 'Working...' : 'Recompile all'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || !activeBlock}
+            onClick={() => void generateActiveWithVisualCritique()}
+          >
+            <Sparkles size={14} /> AI Critique Block
           </button>
           <button type="button" className="btn p" onClick={onNext}>
             Next: Finishing <ArrowRight size={15} />
           </button>
         </div>
+
+        {statusNote && (
+          <div
+            className="mono"
+            style={{
+              fontSize: 12,
+              color: 'var(--accent)',
+              padding: '4px 10px',
+              background: 'var(--s1)',
+              borderRadius: 8,
+              border: '1px solid var(--line)',
+            }}
+          >
+            {statusNote}
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {project.blocks.map((b) => (
@@ -129,6 +223,11 @@ export const EditStep: React.FC<EditStepProps> = ({
               onClick={() => setCurrentTimeS(b.startS + 0.05)}
             >
               <CheckCircle2 size={13} /> Block {b.order + 1}
+              {typeof b.critiqueScore === 'number' && (
+                <span className="mono" style={{ opacity: 0.85, fontSize: 11 }}>
+                  · {b.critiqueScore}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -161,8 +260,8 @@ export const EditStep: React.FC<EditStepProps> = ({
               value={revText}
               onChange={(e) => setRevText(e.target.value)}
             />
-            <button type="submit" className="btn p">
-              Redo this block
+            <button type="submit" className="btn p" disabled={busy}>
+              {busy ? 'Redoing...' : 'Redo this block'}
             </button>
           </div>
           {activeBlock && activeBlock.revisions.length > 0 && (
@@ -191,11 +290,35 @@ export const EditStep: React.FC<EditStepProps> = ({
 
         <div className="panel" style={{ display: 'grid', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: 15 }}>Compiled SceneGraph</h3>
+            <h3 style={{ fontSize: 15 }}>
+              {activeBlock?.generatedDrawBody ? 'AI Motion Runtime + SceneGraph' : 'Compiled SceneGraph'}
+            </h3>
             <span className="mono" style={{ fontSize: 11.5, color: 'var(--accent)' }}>
-              {compiled?.cameraMove} · {compiled?.transitionEffect}
+              {activeBlock?.critiqueScore
+                ? `${activeBlock.critiqueScore}/100 · ${activeBlock.generatorKind || 'pipeline'}`
+                : `${compiled?.cameraMove} · ${compiled?.transitionEffect}`}
             </span>
           </div>
+          {activeBlock?.componentsUsed && activeBlock.componentsUsed.length > 0 && (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {activeBlock.componentsUsed.map((cid) => (
+                <span
+                  key={cid}
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    padding: '3px 8px',
+                    borderRadius: 6,
+                    background: 'rgba(243,178,27,0.12)',
+                    color: 'var(--accent)',
+                    border: '1px solid rgba(243,178,27,0.3)',
+                  }}
+                >
+                  {cid}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'grid', gap: 6, maxHeight: 280, overflowY: 'auto' }}>
             {compiled?.layers.map((layer) => (
               <div

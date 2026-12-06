@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import '../library/motion-runtime.js';
 import App from './App';
 import './styles/tokens.css';
 import './styles/landing.css';

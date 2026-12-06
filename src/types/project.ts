@@ -89,6 +89,12 @@ export interface CompiledScene {
   generator: 'procedural' | 'llm';
 }
 
+export interface WordTiming {
+  word: string;
+  startMs: number;
+  endMs: number;
+}
+
 export interface StoryboardBlock {
   id: string;
   order: number;
@@ -103,6 +109,12 @@ export interface StoryboardBlock {
   assets: string[]; // asset mentions e.g. "@brand_logo"
   revisions: RevisionNote[];
   compiledScene?: CompiledScene;
+  wordTimestamps?: WordTiming[];
+  generatedDrawBody?: string;
+  generatedHtml?: string;
+  critiqueScore?: number;
+  componentsUsed?: string[];
+  generatorKind?: 'gemini' | 'local-procedural';
   status: 'pending' | 'editing' | 'ready';
 }
 

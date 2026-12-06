@@ -16,6 +16,7 @@ import type {
   BlockMode,
   LibraryAsset,
   Project,
+  SfxEvent,
   StoryboardBlock,
   StylePreset,
   TransitionKind,
@@ -23,6 +24,7 @@ import type {
 import { MotionPreviewCanvas } from '../MotionPreviewCanvas';
 import { compileBlockProcedural, extractAssetMentions, generateIdeaWithAi } from '../../engine/motionCompiler';
 import { exportStoryboardJson } from '../../engine/exportEngine';
+import { runMagicPipelineViaApi } from '../../engine/pipelineClient';
 
 interface StoryboardStepProps {
   project: Project;
@@ -31,6 +33,7 @@ interface StoryboardStepProps {
   aiConfig: AiConfig;
   onChangeStyle: (styleId: string) => void;
   onUpdateBlocks: (blocks: StoryboardBlock[]) => void;
+  onApplyMagicResult?: (blocks: StoryboardBlock[], sfxEvents?: SfxEvent[]) => void;
   onStartEdit: () => void;
 }
 
@@ -41,6 +44,7 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
   aiConfig,
   onChangeStyle,
   onUpdateBlocks,
+  onApplyMagicResult,
   onStartEdit,
 }) => {
   const [selectedBlockId, setSelectedBlockId] = useState<string>(project.blocks[0]?.id || '');
@@ -68,6 +72,11 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
     const next = project.blocks.map((b) => {
       if (b.id !== id) return b;
       const merged: StoryboardBlock = { ...b, ...patch };
+      if (typeof patch.idea === 'string') {
+        merged.generatedDrawBody = undefined;
+        merged.generatedHtml = undefined;
+        merged.critiqueScore = undefined;
+      }
       merged.assets = [...new Set([...merged.assets, ...extractAssetMentions(merged.idea)])];
       merged.compiledScene = compileBlockProcedural(merged, activeStyle);
       return merged;
@@ -103,10 +112,36 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
   const runMagicStoryboard = async () => {
     setGeneratingMagic(true);
     try {
+      if (aiConfig.provider === 'local' || aiConfig.provider === 'gemini') {
+        const apiRes = await runMagicPipelineViaApi({
+          script: project.script,
+          segments: project.segments,
+          style: activeStyle,
+        });
+        if (apiRes && apiRes.blocks.length > 0) {
+          const compiledBlocks = apiRes.blocks.map((blk) => ({
+            ...blk,
+            compiledScene: compileBlockProcedural(blk, activeStyle),
+          }));
+          if (onApplyMagicResult) {
+            onApplyMagicResult(compiledBlocks, apiRes.sfxEvents);
+          } else {
+            onUpdateBlocks(compiledBlocks);
+          }
+          setSelectedBlockId(compiledBlocks[0].id);
+          return;
+        }
+      }
+
       const updated = await Promise.all(
         project.blocks.map(async (b, idx) => {
           const idea = await generateIdeaWithAi(b.spokenText, idx, activeStyle, aiConfig);
-          const nextBlock: StoryboardBlock = { ...b, idea, mode: 'animated' };
+          const nextBlock: StoryboardBlock = {
+            ...b,
+            idea,
+            mode: 'animated',
+            generatedDrawBody: undefined,
+          };
           nextBlock.compiledScene = compileBlockProcedural(nextBlock, activeStyle);
           return nextBlock;
         }),

@@ -4,17 +4,29 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { synthesizeSpeechWithTimestamps, transcribeAudioWithWords } from './transcriber';
 import { alignAndSplitIntoBlocks } from './aligner';
-import { generateSceneForBlock } from './sceneGenerator';
-import { findLocalBrowserExecutable, renderSceneWithPlaywright } from './renderer';
+import {
+  generateValidatedSceneDsl,
+  type SceneDsl,
+  type TargetLanguage,
+  type VideoFormat,
+  type VisualLanguage,
+} from './sceneDsl';
+import { compileDslToDrawBody, getDslDimensions, renderDslToHtml } from './dslRenderer';
+import { matchPromptTriggersToWords } from './sceneGenerator';
+import { findLocalBrowserExecutable, renderSceneWithPlaywright, type RenderResult } from './renderer';
 import { critiqueRenderedBlock } from './critic';
+import { mixMasterAudio } from './audioMixer';
+import { exportAllFlowPrompts, resolveFlowInboxMedia } from './flowInbox';
+import { evaluateQualityGates } from './qualityGates';
 
 const FFMPEG_EXE = fs.existsSync('C:/ffmpeg/bin/ffmpeg.exe')
   ? 'C:/ffmpeg/bin/ffmpeg.exe'
   : 'ffmpeg';
 
 /**
- * End-to-end CLI pipeline:
- * audio/script -> word timestamps -> alignment -> block scenes -> critique loop -> 1080p MP4 + timeline.json
+ * MotionForge End-to-end CLI pipeline:
+ * script/audio -> word timestamps -> alignment -> Scene DSL + validation -> Flow inbox ->
+ * Playwright render + critique loop -> sidechain-ducked -14 LUFS audio -> MP4 + Quality Gates + Flow prompts
  */
 async function main() {
   const args = process.argv.slice(2);
@@ -25,8 +37,11 @@ async function main() {
 
   const scriptText =
     getArg('script') ||
-    'Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique. Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu a un nuage.';
+    'Welcome to MotionForge where one sentence builds an animated scene. Copper traces pulse inside the neural core on "neural".';
   const audioInput = getArg('audio');
+  const language = (getArg('lang') || 'en') as TargetLanguage;
+  const format = (getArg('format') || '16:9') as VideoFormat;
+  const visualLanguage = (getArg('style') || 'A') as VisualLanguage;
   const outDir = path.resolve(getArg('out') || 'output/project-run');
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -38,6 +53,7 @@ async function main() {
   const { blocks, dropped } = alignAndSplitIntoBlocks(transcription.words, scriptText);
   console.log(`Aligned ${blocks.length} block(s); dropped ${dropped.length} repetition/filler(s).`);
 
+  const { width, height } = getDslDimensions(format);
   const browser = await chromium.launch({
     executablePath: findLocalBrowserExecutable(),
     headless: true,
@@ -45,109 +61,133 @@ async function main() {
   });
 
   const blockMp4s: string[] = [];
-  const timelineBlocks: Array<Record<string, unknown>> = [];
+  const dsls: SceneDsl[] = [];
+  const renders: RenderResult[] = [];
+  const wordsByBlock = [];
+  let prevAnchor = undefined as SceneDsl['exitAnchor'] | undefined;
 
   try {
-    for (const blk of blocks) {
+    for (let i = 0; i < blocks.length; i++) {
+      const blk = blocks[i];
       const blkDir = path.join(outDir, blk.id);
       const localWords = blk.words.map((w) => ({
         word: w.word,
         startMs: Math.max(0, w.startMs - blk.startMs),
         endMs: Math.max(80, w.endMs - blk.startMs),
       }));
+      wordsByBlock.push(localWords);
       const durMs = Math.max(1500, blk.endMs - blk.startMs);
+      const flowMedia = resolveFlowInboxMedia(blk.id, durMs, blkDir);
 
       let hints: string[] = [];
-      let finalHtml = '';
-      let finalScore = 0;
+      let bestDsl: SceneDsl | null = null;
+      let bestHtml = '';
+      let bestRender: RenderResult | null = null;
 
       for (let attempt = 1; attempt <= 5; attempt++) {
-        const scene = await generateSceneForBlock({
-          prompt: blk.spokenText,
+        const { dsl } = await generateValidatedSceneDsl({
+          blockId: blk.id,
+          order: i,
+          spokenText: blk.spokenText,
+          prompt: hints.length ? `${blk.spokenText} (${hints.join('; ')})` : blk.spokenText,
           durationMs: durMs,
           words: localWords,
-          critiqueHints: hints,
+          language,
+          format,
+          visualLanguage,
+          prevExitAnchor: prevAnchor,
+          flowMediaPath: flowMedia?.preparedPath,
         });
+        const html = renderDslToHtml(dsl, localWords);
+        const drawBody = compileDslToDrawBody(dsl, localWords);
         const kfRender = await renderSceneWithPlaywright({
-          html: scene.html,
+          html,
           outDir: blkDir,
           durationMs: durMs,
+          width,
+          height,
           encodeMp4: false,
           sharedBrowser: browser,
         });
         const critique = await critiqueRenderedBlock({
           prompt: blk.spokenText,
-          scene,
+          scene: {
+            html,
+            drawBody,
+            componentsUsed: dsl.layers.map((l) => l.component),
+            triggerTimestamps: matchPromptTriggersToWords(blk.spokenText, localWords, durMs),
+            generator: 'local-procedural',
+          },
           render: kfRender,
           words: localWords,
         });
-        finalHtml = scene.html;
-        finalScore = critique.average;
-        if (critique.average >= 85) break;
+
+        bestDsl = dsl;
+        bestHtml = html;
+        bestRender = kfRender;
+        if (critique.average >= 80) break;
         hints = [...hints, ...critique.fixes];
       }
 
-      const fullRender = await renderSceneWithPlaywright({
-        html: finalHtml,
-        outDir: blkDir,
-        durationMs: durMs,
-        encodeMp4: true,
-        sharedBrowser: browser,
-      });
-      if (fullRender.mp4Path) blockMp4s.push(fullRender.mp4Path);
-
-      timelineBlocks.push({
-        id: blk.id,
-        startMs: blk.startMs,
-        endMs: blk.endMs,
-        spokenText: blk.spokenText,
-        score: finalScore,
-        mp4: fullRender.mp4Path,
-      });
+      if (bestDsl && bestHtml && bestRender) {
+        dsls.push(bestDsl);
+        prevAnchor = bestDsl.exitAnchor;
+        renders.push(bestRender);
+        const fullRender = await renderSceneWithPlaywright({
+          html: bestHtml,
+          outDir: blkDir,
+          durationMs: durMs,
+          width,
+          height,
+          encodeMp4: true,
+          sharedBrowser: browser,
+        });
+        if (fullRender.mp4Path) blockMp4s.push(fullRender.mp4Path);
+      }
     }
   } finally {
     await browser.close();
   }
 
-  // Concat blocks + mux original audio track into final 1080p MP4
-  const finalMp4 = path.join(outDir, 'final_1080p.mp4');
+  const allSfx = dsls.flatMap((d, idx) => {
+    const offset = blocks[idx]?.startMs ?? 0;
+    return d.sfxCues.map((c) => ({ ...c, atMs: c.atMs + offset }));
+  });
+  const totalDurMs = Math.max(2000, transcription.durationMs);
+  const { masterWavPath, metrics } = mixMasterAudio({
+    voiceWavPath: wavPath,
+    sfxCues: allSfx,
+    durationMs: totalDurMs,
+    outPath: path.join(outDir, 'master_audio.wav'),
+    workDir: path.join(outDir, 'audio_work'),
+  });
+
+  let finalMp4: string | undefined;
   if (blockMp4s.length > 0) {
-    const concatList = path.join(outDir, 'concat.txt');
-    fs.writeFileSync(
-      concatList,
-      blockMp4s.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'),
-    );
+    const concatTxt = path.join(outDir, 'concat.txt');
+    fs.writeFileSync(concatTxt, blockMp4s.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'));
+    finalMp4 = path.join(outDir, 'final_1080p.mp4');
     execFileSync(
       FFMPEG_EXE,
-      [
-        '-y',
-        '-f',
-        'concat',
-        '-safe',
-        '0',
-        '-i',
-        concatList,
-        '-i',
-        wavPath,
-        '-c:v',
-        'libx264',
-        '-pix_fmt',
-        'yuv420p',
-        '-c:a',
-        'aac',
-        '-shortest',
-        finalMp4,
-      ],
+      ['-y', '-f', 'concat', '-safe', '0', '-i', concatTxt, '-i', masterWavPath, '-c:v', 'copy', '-c:a', 'aac', '-shortest', finalMp4],
       { stdio: 'pipe' },
     );
   }
 
-  const timelineJsonPath = path.join(outDir, 'timeline.json');
+  const flowPromptsPath = exportAllFlowPrompts(dsls, path.join(outDir, 'flow_prompts.txt'));
+  const qg = evaluateQualityGates({
+    dsls,
+    renders,
+    wordsByBlock,
+    mp4Path: finalMp4,
+    loudness: metrics,
+  });
+
   fs.writeFileSync(
-    timelineJsonPath,
-    JSON.stringify({ finalMp4, droppedFalseStarts: dropped, blocks: timelineBlocks }, null, 2),
+    path.join(outDir, 'timeline.json'),
+    JSON.stringify({ format, language, dsls, qualityGates: qg, loudness: metrics, finalMp4, flowPromptsPath }, null, 2),
   );
-  console.log(`Export complete: ${finalMp4}`);
+  console.log(`MotionForge CLI complete: ${finalMp4 || 'dry-run'} | LUFS=${metrics.integratedLufs} | Gates=${qg.passed ? 'PASS' : 'FAIL'}`);
 }
 
 main().catch((err) => {

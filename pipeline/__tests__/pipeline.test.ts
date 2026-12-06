@@ -1,7 +1,26 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { alignAndSplitIntoBlocks } from '../aligner';
 import { searchLibraryComponents } from '../libraryRegistry';
-import { matchPromptTriggersToWords } from '../sceneGenerator';
+import { generateSceneForBlock, matchPromptTriggersToWords } from '../sceneGenerator';
+import {
+  addPreference,
+  findRelevantSolutions,
+  recordTopSolution,
+  removePreference,
+} from '../styleMemory';
+import { buildWordTimestampsFromText } from '../bridgeServer';
+import { critiqueSceneStructure } from '../critic';
+import {
+  buildDeterministicSceneDsl,
+  exportGoogleFlowPrompt,
+  repairSceneDsl,
+  validateSceneDsl,
+} from '../sceneDsl';
+import { compileDslToDrawBody, getDslDimensions, renderDslToHtml } from '../dslRenderer';
+import { evaluateQualityGates } from '../qualityGates';
 
 describe('local motion pipeline modules', () => {
   it('aligner removes fillers and duplicate false starts', () => {
@@ -47,5 +66,101 @@ describe('local motion pipeline modules', () => {
       { word: 'absolutely', ms: 800 },
       { word: 'perfect', ms: 1350 },
     ]);
+  });
+
+  it('style memory learns preferences and retrieves relevant top solutions', () => {
+    const tmpFile = path.join(os.tmpdir(), `style-mem-test-${Date.now()}.json`);
+    try {
+      addPreference('Keep kinetic titles bold', tmpFile);
+      recordTopSolution(
+        {
+          prompt: 'Unicorn cat firing laser at a mountain',
+          score: 95,
+          componentsUsed: ['unicorn-cat-laser', 'mountain-destructible'],
+          summary: 'Great impact timing',
+          recordedAt: new Date().toISOString(),
+        },
+        tmpFile,
+      );
+      const hits = findRelevantSolutions('Laser destroying the mountain', 2, tmpFile);
+      expect(hits).toHaveLength(1);
+      expect(hits[0].score).toBe(95);
+
+      const afterRemove = removePreference('Keep kinetic titles bold', tmpFile);
+      expect(afterRemove.preferences).not.toContain('Keep kinetic titles bold');
+    } finally {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    }
+  });
+
+  it('generates revision-aware drawBody and structural critique >= 85', async () => {
+    const words = buildWordTimestampsFromText('A newspaper character panics on fire.', 3000);
+    const scene = await generateSceneForBlock({
+      prompt: 'A cursor drops a flame onto a newspaper character and it panics.',
+      durationMs: 3000,
+      words,
+      revisions: [{ atS: 1.2, text: 'Give him a fake mustache' }],
+      forceLocal: true,
+    });
+    expect(scene.drawBody).toContain('drawNewspaperCharacter');
+    expect(scene.drawBody).toContain('tMs >= 1200');
+    const critique = critiqueSceneStructure({
+      prompt: 'A cursor drops a flame onto a newspaper character and it panics.',
+      scene,
+      words,
+    });
+    expect(critique.average).toBeGreaterThanOrEqual(85);
+  });
+
+  it('validates and repairs Scene DSL, enforces RTL Arabic + Google Flow ASCII prompts, and passes quality gates', async () => {
+    const words = [
+      { word: 'مرحبا', startMs: 0, endMs: 400 },
+      { word: 'بكم', startMs: 420, endMs: 850 },
+      { word: 'بالذكاء', startMs: 900, endMs: 1500 },
+      { word: 'الاصطناعي', startMs: 1540, endMs: 2200 },
+    ];
+    const dsl = buildDeterministicSceneDsl({
+      blockId: 'mf-ar-1',
+      spokenText: 'مرحبا بكم بالذكاء الاصطناعي',
+      prompt: 'Neon HUD panel with Arabic RTL on "بالذكاء"',
+      durationMs: 2600,
+      words,
+      language: 'ar',
+      format: '9:16',
+      visualLanguage: 'A',
+    });
+
+    expect(validateSceneDsl(dsl).valid).toBe(true);
+    expect(getDslDimensions(dsl.format)).toEqual({ width: 1080, height: 1920 });
+
+    const html = renderDslToHtml(dsl, words);
+    expect(html).toContain('dir="rtl"');
+    expect(compileDslToDrawBody(dsl, words)).toContain('drawKineticWordsRtl');
+
+    // Broken DSL repair check
+    const broken = { schemaVersion: 'bad', blockId: 'x', overlapMs: 50 };
+    const invalid = validateSceneDsl(broken);
+    expect(invalid.valid).toBe(false);
+    const repaired = await repairSceneDsl(broken, invalid.errors, {
+      blockId: 'x',
+      spokenText: 'Test sentence here.',
+      durationMs: 2500,
+      words: buildWordTimestampsFromText('Test sentence here.', 2500),
+    }, false);
+    expect(validateSceneDsl(repaired).valid).toBe(true);
+
+    // Flow prompt strips Arabic & enforces no text/speech
+    const flowPrompt = exportGoogleFlowPrompt(dsl);
+    expect(flowPrompt).toContain('no speech, no subtitles, no text');
+    expect(/[^\x20-\x7E]/.test(flowPrompt)).toBe(false);
+
+    // Quality gates check
+    const gates = evaluateQualityGates({
+      dsls: [dsl],
+      renders: [{ keyframePaths: [], frameMotionScore: 100, nonBlankScore: 95, renderMs: 50 }],
+      wordsByBlock: [words],
+    });
+    expect(gates.passed).toBe(true);
+    expect(gates.wordHitOffsetMaxFrames).toBeLessThanOrEqual(3);
   });
 });

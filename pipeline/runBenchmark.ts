@@ -2,16 +2,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { synthesizeSpeechWithTimestamps, type WordTimestamp } from './transcriber';
-import { generateSceneForBlock } from './sceneGenerator';
-import { findLocalBrowserExecutable, renderSceneWithPlaywright } from './renderer';
+import {
+  generateValidatedSceneDsl,
+  type SceneDsl,
+  type TargetLanguage,
+  type VideoFormat,
+  type VisualLanguage,
+} from './sceneDsl';
+import { compileDslToDrawBody, getDslDimensions, renderDslToHtml } from './dslRenderer';
+import { matchPromptTriggersToWords } from './sceneGenerator';
+import { findLocalBrowserExecutable, renderSceneWithPlaywright, type RenderResult } from './renderer';
 import { critiqueRenderedBlock, type CritiqueScores } from './critic';
 import { updateComponentScores } from './libraryRegistry';
 import { recordTopSolution } from './styleMemory';
 import { inspectReferenceVideos } from './referenceComparator';
+import { mixMasterAudio } from './audioMixer';
+import { exportAllFlowPrompts, resolveFlowInboxMedia } from './flowInbox';
+import { evaluateQualityGates, type QualityGateResult } from './qualityGates';
 
 interface BenchmarkCase {
   id: string;
   level: number;
+  language?: TargetLanguage;
+  format?: VideoFormat;
+  visualLanguage?: VisualLanguage;
+  category?: string;
   spoken: string;
   prompt: string;
 }
@@ -19,10 +34,15 @@ interface BenchmarkCase {
 interface CaseResult {
   id: string;
   level: number;
+  language: TargetLanguage;
+  format: VideoFormat;
+  visualLanguage: VisualLanguage;
   prompt: string;
   attempts: number;
   finalScore: CritiqueScores;
   componentsUsed: string[];
+  qualityGate: QualityGateResult;
+  integratedLufs?: number;
   mp4Path?: string;
   renderMs: number;
 }
@@ -33,8 +53,9 @@ const MAX_ATTEMPTS = 5;
 async function runBenchmark() {
   const args = process.argv.slice(2);
   const encodeMp4Flag = args.includes('--mp4');
+  const forceLocal = args.includes('--local');
   const maxCasesArg = args.find((a) => a.startsWith('--limit='));
-  const limit = maxCasesArg ? Number(maxCasesArg.split('=')[1]) : 30;
+  const limit = maxCasesArg ? Number(maxCasesArg.split('=')[1]) : 20;
 
   const cases = (
     JSON.parse(fs.readFileSync(path.resolve('benchmark/cases.json'), 'utf8')) as BenchmarkCase[]
@@ -45,9 +66,8 @@ async function runBenchmark() {
   fs.mkdirSync(audioDir, { recursive: true });
   fs.mkdirSync(rendersDir, { recursive: true });
 
-  console.log(`Running benchmark on ${cases.length} cases (encodeMp4=${encodeMp4Flag})...`);
+  console.log(`Running MotionForge benchmark on ${cases.length} cases (encodeMp4=${encodeMp4Flag})...`);
 
-  // Check any reference videos in /reference
   const refs = inspectReferenceVideos();
   if (refs.length > 0) {
     console.log(`Found ${refs.length} reference video(s) in /reference.`);
@@ -60,122 +80,201 @@ async function runBenchmark() {
   });
 
   const results: CaseResult[] = [];
+  const allDsls: SceneDsl[] = [];
+  let prevAnchor = undefined as SceneDsl['exitAnchor'] | undefined;
 
   try {
-    for (const item of cases) {
+    for (let idx = 0; idx < cases.length; idx++) {
+      const item = cases[idx];
+      const lang: TargetLanguage = item.language || 'en';
+      const fmt: VideoFormat = item.format || '16:9';
+      const { width, height } = getDslDimensions(fmt);
+
       const wavPath = path.join(audioDir, `${item.id}.wav`);
       const tsPath = path.join(audioDir, `${item.id}.timestamps.json`);
 
-      let transcription;
+      let transcription: { durationMs: number; words: WordTimestamp[] };
       if (fs.existsSync(wavPath) && fs.existsSync(tsPath)) {
-        transcription = JSON.parse(fs.readFileSync(tsPath, 'utf8')) as {
+        const cached = JSON.parse(fs.readFileSync(tsPath, 'utf8')) as {
+          text?: string;
           durationMs: number;
           words: WordTimestamp[];
         };
+        if (cached.text === item.spoken && cached.words.length > 0) {
+          transcription = cached;
+        } else {
+          transcription = synthesizeSpeechWithTimestamps(item.spoken, wavPath, tsPath);
+        }
       } else {
         transcription = synthesizeSpeechWithTimestamps(item.spoken, wavPath, tsPath);
       }
 
+      const caseOutDir = path.join(rendersDir, item.id);
+      const flowMatch = resolveFlowInboxMedia(item.id, transcription.durationMs, caseOutDir);
+
       let hints: string[] = [];
       let bestScore: CritiqueScores | null = null;
+      let bestDsl: SceneDsl | null = null;
       let bestHtml = '';
-      let bestComponents: string[] = [];
+      let bestRender: RenderResult | null = null;
       let bestMp4: string | undefined;
       let totalRenderMs = 0;
       let attempts = 0;
 
       const shouldEncodeMp4 =
-        encodeMp4Flag || ['b01', 'b13', 'b14', 'b15', 'b16', 'b30'].includes(item.id);
+        encodeMp4Flag || ['mf01', 'mf04', 'mf13', 'mf19', 'mf20'].includes(item.id);
 
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         attempts = attempt;
-        const scene = await generateSceneForBlock({
-          prompt: item.prompt,
+        const { dsl } = await generateValidatedSceneDsl({
+          blockId: item.id,
+          order: idx,
+          spokenText: item.spoken,
+          prompt: hints.length ? `${item.prompt} (${hints.join('; ')})` : item.prompt,
           durationMs: transcription.durationMs,
           words: transcription.words,
-          critiqueHints: hints,
-          forceLocal: attempt === MAX_ATTEMPTS && hints.some((h) => h.startsWith('JS runtime error:')),
+          language: lang,
+          format: fmt,
+          visualLanguage: item.visualLanguage,
+          prevExitAnchor: prevAnchor,
+          flowMediaPath: flowMatch?.preparedPath,
+          forceLocal: forceLocal || attempt >= 2,
         });
 
-        const caseOutDir = path.join(rendersDir, item.id);
+        const html = renderDslToHtml(dsl, transcription.words);
+        const drawBody = compileDslToDrawBody(dsl, transcription.words);
+        const componentsUsed = [...new Set(dsl.layers.map((l) => l.component))];
+        const triggers = matchPromptTriggersToWords(
+          item.prompt,
+          transcription.words,
+          transcription.durationMs,
+        );
+
         const render = await renderSceneWithPlaywright({
-          html: scene.html,
+          html,
           outDir: caseOutDir,
           durationMs: transcription.durationMs,
-          audioWavPath: wavPath,
+          width,
+          height,
           encodeMp4: false,
+          keyframeTimesMs: [
+            Math.round(transcription.durationMs * 0.12),
+            Math.round(transcription.durationMs * 0.48),
+            Math.round(transcription.durationMs * 0.86),
+          ],
           sharedBrowser: browser,
         });
 
         totalRenderMs += render.renderMs;
         if (render.runtimeError) {
-          hints = [...hints, `JS runtime error: ${render.runtimeError}. Fix variable names.`];
+          hints = [...hints, `Runtime error: ${render.runtimeError}`];
           continue;
         }
 
         const critique = await critiqueRenderedBlock({
           prompt: item.prompt,
-          scene,
+          scene: {
+            html,
+            drawBody,
+            componentsUsed,
+            triggerTimestamps: triggers,
+            generator: 'local-procedural',
+          },
           render,
           words: transcription.words,
         });
 
         if (!bestScore || critique.average >= bestScore.average) {
           bestScore = critique;
-          bestHtml = scene.html;
-          bestComponents = scene.componentsUsed;
+          bestDsl = dsl;
+          bestHtml = html;
+          bestRender = render;
         }
 
         if (critique.average >= THRESHOLD) {
           break;
         }
-
         hints = [...hints, ...critique.fixes];
       }
 
-      if (shouldEncodeMp4 && bestHtml) {
-        const caseOutDir = path.join(rendersDir, item.id);
+      if (bestDsl) {
+        allDsls.push(bestDsl);
+        prevAnchor = bestDsl.exitAnchor;
+      }
+
+      let loudnessMetrics = undefined;
+      if (shouldEncodeMp4 && bestHtml && bestDsl) {
+        const mixed = mixMasterAudio({
+          voiceWavPath: wavPath,
+          sfxCues: bestDsl.sfxCues,
+          durationMs: transcription.durationMs,
+          outPath: path.join(caseOutDir, 'master_audio.wav'),
+          workDir: path.join(caseOutDir, 'audio_work'),
+        });
+        loudnessMetrics = mixed.metrics;
+
         const finalRender = await renderSceneWithPlaywright({
           html: bestHtml,
           outDir: caseOutDir,
           durationMs: transcription.durationMs,
-          audioWavPath: wavPath,
+          width,
+          height,
+          audioWavPath: mixed.masterWavPath,
           encodeMp4: true,
           sharedBrowser: browser,
         });
         bestMp4 = finalRender.mp4Path;
+        bestRender = finalRender;
         totalRenderMs += finalRender.renderMs;
       }
 
-      if (bestScore) {
-        updateComponentScores(bestComponents, bestScore.average);
+      if (bestScore && bestDsl && bestRender) {
+        const componentsUsed = [...new Set(bestDsl.layers.map((l) => l.component))];
+        const qg = evaluateQualityGates({
+          dsls: [bestDsl],
+          renders: [bestRender],
+          wordsByBlock: [transcription.words],
+          mp4Path: bestMp4,
+          loudness: loudnessMetrics,
+        });
+
+        updateComponentScores(componentsUsed, bestScore.average);
         if (bestScore.average >= 88) {
           recordTopSolution({
             prompt: item.prompt,
             score: bestScore.average,
-            componentsUsed: bestComponents,
-            summary: `Auto-verified in ${attempts} attempt(s) (${bestScore.evaluator})`,
+            componentsUsed,
+            summary: `DSL verified in ${attempts} attempt(s) (${bestScore.evaluator})`,
             recordedAt: new Date().toISOString(),
           });
         }
+
         results.push({
           id: item.id,
           level: item.level,
+          language: lang,
+          format: fmt,
+          visualLanguage: bestDsl.visualLanguage,
           prompt: item.prompt,
           attempts,
           finalScore: bestScore,
-          componentsUsed: bestComponents,
+          componentsUsed,
+          qualityGate: qg,
+          integratedLufs: loudnessMetrics?.integratedLufs,
           mp4Path: bestMp4,
           renderMs: totalRenderMs,
         });
+
         console.log(
-          `[${item.id} L${item.level}] score=${bestScore.average} (fid=${bestScore.fidelity} read=${bestScore.readability} sync=${bestScore.wordTiming} vis=${bestScore.visualQuality} mot=${bestScore.smoothness}) attempts=${attempts}`,
+          `[${item.id} L${item.level} ${lang} ${fmt}] score=${bestScore.average} gates=${qg.passed ? 'PASS' : 'FAIL'} rhm=${qg.eventsPerSecond}/s offset=${qg.wordHitOffsetMaxFrames}f${loudnessMetrics ? ` lufs=${loudnessMetrics.integratedLufs}` : ''} attempts=${attempts}`,
         );
       }
     }
   } finally {
     await browser.close();
   }
+
+  exportAllFlowPrompts(allDsls, path.resolve('benchmark/flow_prompts.txt'));
 
   // Aggregate per-level stats
   const byLevel = new Map<number, CaseResult[]>();
@@ -190,36 +289,37 @@ async function runBenchmark() {
     const avg = arr.length
       ? Math.round(arr.reduce((a, b) => a + b.finalScore.average, 0) / arr.length)
       : 0;
-    return { level: lvl, count: arr.length, avg, passed: avg > THRESHOLD };
+    const gatesPassed = arr.filter((x) => x.qualityGate.passed).length;
+    return { level: lvl, count: arr.length, avg, gatesPassed, passed: avg > THRESHOLD && gatesPassed === arr.length };
   });
 
   const worst = [...results].sort((a, b) => a.finalScore.average - b.finalScore.average)[0];
   const overallAvg = Math.round(
     results.reduce((a, b) => a + b.finalScore.average, 0) / Math.max(1, results.length),
   );
+  const allGatesPassed = results.filter((r) => r.qualityGate.passed).length;
 
-  // Update SCORECARD.md
   const levelNames: Record<number, string> = {
-    1: 'Pipeline complet de bout en bout (animations simples)',
-    2: 'Animations synchronisées sur les mots, sans plantage',
-    3: 'Critique automatique améliorant réellement le rendu',
-    4: 'Bibliothèque riche, scènes complexes/drôles, caméra & effets',
-    5: 'Qualité diffusion : cohérence de style, 1080p, rendu rapide',
+    1: 'End-to-end DSL pipeline (EN/FR/AR, 16:9 & 9:16)',
+    2: 'DSL + core components + word-synced kinetic subtitles',
+    3: 'Anchored transitions, moving camera, motion blur, sound design',
+    4: 'Full component library, 2.5D parallax, mascot emotions, Arabic RTL, Flow',
+    5: 'Broadcast quality: all quality gates pass across 20 cases',
   };
 
   const levelRows = levelSummary
     .map(
       (s) =>
-        `| ${s.level} | ${levelNames[s.level]} | > ${THRESHOLD} | ${
+        `| ${s.level} | ${levelNames[s.level]} | > ${THRESHOLD} + Gates | ${
           s.passed ? 'Validé' : 'En cours'
-        } | ${s.avg}/100 (${s.count} tests) |`,
+        } | ${s.avg}/100 (${s.gatesPassed}/${s.count} gates) |`,
     )
     .join('\n');
 
   const caseRows = results
     .map(
       (r) =>
-        `| ${r.id} | L${r.level} | ${r.finalScore.average} | ${r.finalScore.fidelity} | ${r.finalScore.readability} | ${r.finalScore.wordTiming} | ${r.finalScore.visualQuality} | ${r.finalScore.smoothness} | ${r.attempts} | ${r.componentsUsed.join(', ')} |`,
+        `| ${r.id} | L${r.level} | ${r.language} | ${r.format} | ${r.visualLanguage} | ${r.finalScore.average} | ${r.qualityGate.passed ? 'PASS' : 'FAIL'} | ${r.qualityGate.eventsPerSecond}/s | ${r.integratedLufs ?? '-'} | ${r.attempts} | ${r.componentsUsed.join(', ')} |`,
     )
     .join('\n');
 
@@ -232,11 +332,11 @@ async function runBenchmark() {
               `- **${r.referenceFile}** : ${r.keyframeCount} images clés extraites, cadence moyenne = ${r.averageEventCadenceS}s`,
           )
           .join('\n')
-      : `\n## Comparaison /reference\n- Aucune vidéo déposée dans \`/reference\`.`;
+      : `\n## Comparaison /reference\n- Aucune vidéo déposée dans \`/reference\` (calibration sur \`STYLE_BIBLE.md\`).`;
 
-  const scorecard = `# SCORECARD.md — Banc de Test & Niveaux
+  const scorecard = `# SCORECARD.md — MotionForge Benchmark (${results.length} cases)
 
-Dernière exécution : ${new Date().toISOString()} · Score global moyen : **${overallAvg}/100** (${results.length} tests)
+Dernière exécution : ${new Date().toISOString()} · Score global moyen : **${overallAvg}/100** · Quality Gates : **${allGatesPassed}/${results.length} PASS**
 
 ## Objectif par niveau
 | Niveau | Description | Seuil requis | Statut | Score moyen |
@@ -244,34 +344,19 @@ Dernière exécution : ${new Date().toISOString()} · Score global moyen : **${o
 ${levelRows}
 
 ## Résultats détaillés (${results.length} cas)
-| ID | Niv | Moy | Fidélité | Lisibilité | Timing mots | Visuel | Fluidité | Essais | Composants utilisés |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ID | Niv | Lang | Format | Style | Moy | Gates | Rythme | LUFS | Essais | Composants DSL |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${caseRows}
 ${refSection}
 `;
   fs.writeFileSync(path.resolve('SCORECARD.md'), scorecard);
 
-  // Update MEMORY.md top action
-  const memoryPath = path.resolve('MEMORY.md');
-  const existingMem = fs.existsSync(memoryPath) ? fs.readFileSync(memoryPath, 'utf8') : '';
-  const nextActionText = worst
-    ? worst.finalScore.average <= THRESHOLD
-      ? `Améliorer le test le plus faible (${worst.id}, score ${worst.finalScore.average}/100 : "${worst.prompt.slice(0, 80)}...") — corrections : ${worst.finalScore.fixes.join(', ') || 'enrichir les animations et la cadence'}.`
-      : `Tous les niveaux dépassent ${THRESHOLD}/100 (moyenne ${overallAvg}/100). Ajouter GEMINI_API_KEY dans .env pour activer la critique multimodale Gemini sur les keyframes et enrichir davantage la bibliothèque.`
-    : 'Exécuter npm run benchmark.';
-
-  const updatedMem = existingMem.replace(
-    /## Prochaine action[\s\S]*?(?=\n## )/,
-    `## Prochaine action\n- ${nextActionText}\n`,
-  );
-  fs.writeFileSync(memoryPath, updatedMem);
-
   fs.writeFileSync(
     path.resolve('benchmark/latest_results.json'),
-    JSON.stringify({ timestamp: new Date().toISOString(), overallAvg, levelSummary, results }, null, 2),
+    JSON.stringify({ timestamp: new Date().toISOString(), overallAvg, allGatesPassed, levelSummary, results }, null, 2),
   );
 
-  console.log(`\nBenchmark complete! Overall average: ${overallAvg}/100`);
+  console.log(`\nMotionForge Benchmark complete! Average=${overallAvg}/100 · Quality Gates=${allGatesPassed}/${results.length}`);
   if (worst) console.log(`Lowest score: ${worst.id} (${worst.finalScore.average}/100)`);
 }
 

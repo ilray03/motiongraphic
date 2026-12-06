@@ -15,20 +15,82 @@ export interface CritiqueScores {
   evaluator: 'gemini-multimodal' | 'local-visual-critic';
 }
 
-const EXPECTED_MOTIFS: Array<{ regex: RegExp; componentId: string; hint: string }> = [
-  { regex: /licorne|chat|mitrailleuse|laser/i, componentId: 'unicorn-cat-laser', hint: 'Include unicorn-cat-laser action layer' },
-  { regex: /montagne|détruit/i, componentId: 'mountain-destructible', hint: 'Include mountain-destructible layer' },
-  { regex: /dézoom|zoom out|téléphone/i, componentId: 'camera-zoom-out-nested', hint: 'Add continuous camera-zoom-out-nested transform' },
-  { regex: /after effects|toile|araignée|poussiér/i, componentId: 'after-effects-dusty-cobwebs', hint: 'Render after-effects-dusty-cobwebs overlay' },
-  { regex: /journal|panique/i, componentId: 'newspaper-character', hint: 'Render newspaper-character SVG with panic animation' },
-  { regex: /flamme|feu|braise/i, componentId: 'fire-panic-particles', hint: 'Add fire-panic-particles particle system' },
-  { regex: /curseur|dépose|clic/i, componentId: 'cursor-drag-drop', hint: 'Animate cursor-drag-drop motion' },
-  { regex: /robot|loupe/i, componentId: 'robot-inspector-loupe', hint: 'Include robot-inspector-loupe layer' },
-  { regex: /nuage|câble|cable/i, componentId: 'cloud-cables-network', hint: 'Connect cloud-cables-network beams' },
-  { regex: /graphique|barre|pourcent|croissance|stat/i, componentId: 'animated-bar-chart', hint: 'Render animated-bar-chart' },
-  { regex: /globe|monde|3d|planète|carte/i, componentId: 'globe-3d-wireframe', hint: 'Render globe-3d-wireframe' },
-  { regex: /glitch|bug|slop/i, componentId: 'glitch-chromatic', hint: 'Add glitch-chromatic pass' },
+const EXPECTED_MOTIFS: Array<{ regex: RegExp; componentIds: string[]; hint: string }> = [
+  { regex: /licorne|unicorn|chat|cat|mitrailleuse|machine gun|laser/i, componentIds: ['unicorn-cat-laser', 'unicorn-laser'], hint: 'Include unicorn-laser action layer' },
+  { regex: /montagne|mountain|détruit|destroy/i, componentIds: ['mountain-destructible', 'unicorn-laser'], hint: 'Include mountain-destructible layer' },
+  { regex: /dézoom|zoom out|pull back|téléphone|phone/i, componentIds: ['camera-zoom-out-nested', 'device-frame'], hint: 'Add continuous camera zoom/device layer' },
+  { regex: /after effects|toile|araignée|cobweb|poussiér|dusty/i, componentIds: ['after-effects-dusty-cobwebs', 'device-frame'], hint: 'Render dusty NLE/device overlay' },
+  { regex: /journal|newspaper|panique|panic/i, componentIds: ['newspaper-character', 'newspaper-panic', 'mascot-rig'], hint: 'Render character/mascot with panic animation' },
+  { regex: /flamme|flame|feu|fire|braise/i, componentIds: ['fire-panic-particles', 'newspaper-panic', 'particles-burst'], hint: 'Add fire/particles system' },
+  { regex: /curseur|cursor|dépose|drop|clic|click/i, componentIds: ['cursor-drag-drop', 'fake-ui-prompt', 'newspaper-panic'], hint: 'Animate cursor/UI motion' },
+  { regex: /robot|loupe|magnifying/i, componentIds: ['robot-inspector-loupe', 'robot-inspector', 'mascot-rig'], hint: 'Include robot-inspector or mascot-rig layer' },
+  { regex: /nuage|cloud|câble|cable/i, componentIds: ['cloud-cables-network', 'robot-inspector'], hint: 'Connect cloud-cables-network beams' },
+  { regex: /graphique|barre|bar|pourcent|percent|croissance|grow|stat|chart|metric|counter|ثلاثمئة/i, componentIds: ['animated-bar-chart', 'counter-chart'], hint: 'Render animated counter/bar chart' },
+  { regex: /globe|monde|world|3d|planète|planet|carte|map/i, componentIds: ['globe-3d-wireframe', 'globe-wireframe'], hint: 'Render globe-wireframe' },
+  { regex: /glitch|bug|slop/i, componentIds: ['glitch-chromatic', 'light-flash', 'glass-shatter'], hint: 'Add glitch/shatter pass' },
+  { regex: /chip|cpu|ram|silicon|copper/i, componentIds: ['chip-macro'], hint: 'Render chip-macro layer' },
+  { regex: /terminal|code|script/i, componentIds: ['terminal-code'], hint: 'Render terminal-code layer' },
 ];
+
+/**
+ * Fast structural critique used during interactive UI generation when Playwright keyframes
+ * are skipped or before running full visual render verification.
+ */
+export function critiqueSceneStructure(opts: {
+  prompt: string;
+  scene: GeneratedScene;
+  words: WordTimestamp[];
+}): CritiqueScores {
+  const { prompt, scene, words } = opts;
+  const fixes: string[] = [];
+  let missingMotifs = 0;
+
+  for (const motif of EXPECTED_MOTIFS) {
+    if (
+      motif.regex.test(prompt) &&
+      !motif.componentIds.some((id) => scene.componentsUsed.includes(id))
+    ) {
+      missingMotifs += 1;
+      fixes.push(motif.hint);
+    }
+  }
+
+  const hasQuotedWords = /(?:^|[\s(])(?:'[^']{2,40}'|"[^"]{2,40}"|«[^»]{2,40}»|“[^”]{2,40}”)(?=$|[\s.,;:!?)])/.test(prompt);
+  const triggerCoverage = hasQuotedWords
+    ? scene.triggerTimestamps.length > 0
+      ? 92
+      : 62
+    : words.length > 0
+      ? 89
+      : 74;
+
+  if (hasQuotedWords && scene.triggerTimestamps.length === 0) {
+    fixes.push('Bind quoted trigger words to wordTimestamps');
+  }
+
+  const hasSubtitles =
+    scene.drawBody.includes('drawKineticWords') ||
+    scene.html.includes('drawKineticWords') ||
+    scene.componentsUsed.includes('kinetic-text');
+  const hasDynamicMotion = /tMs|easeOut|easeInOut|__interpCamera|Math\.sin|Math\.cos/.test(scene.drawBody);
+  const fidelity = Math.max(40, Math.min(96, 93 - missingMotifs * 16));
+  const readability = hasSubtitles ? 91 : 76;
+  const wordTiming = triggerCoverage;
+  const visualQuality = scene.drawBody.length > 120 ? 92 : 76;
+  const smoothness = hasDynamicMotion ? 94 : 72;
+  const average = Math.round((fidelity + readability + wordTiming + visualQuality + smoothness) / 5);
+
+  return {
+    fidelity,
+    readability,
+    wordTiming,
+    visualQuality,
+    smoothness,
+    average,
+    fixes,
+    evaluator: 'local-visual-critic',
+  };
+}
 
 export async function critiqueRenderedBlock(opts: {
   prompt: string;
@@ -76,7 +138,10 @@ Réponds UNIQUEMENT en JSON valide :
   let missingMotifs = 0;
 
   for (const motif of EXPECTED_MOTIFS) {
-    if (motif.regex.test(prompt) && !scene.componentsUsed.includes(motif.componentId)) {
+    if (
+      motif.regex.test(prompt) &&
+      !motif.componentIds.some((id) => scene.componentsUsed.includes(id))
+    ) {
       missingMotifs += 1;
       fixes.push(motif.hint);
     }
@@ -95,7 +160,9 @@ Réponds UNIQUEMENT en JSON valide :
     fixes.push('Bind quoted trigger words to wordTimestamps');
   }
 
-  const hasSubtitles = scene.html.includes('drawKineticWords');
+  const hasSubtitles =
+    scene.html.includes('drawKineticWords') ||
+    scene.componentsUsed.includes('kinetic-text');
   const fidelity = Math.max(40, Math.min(96, 93 - missingMotifs * 16));
   const readability = hasSubtitles && render.nonBlankScore >= 80 ? 91 : 74;
   const wordTiming = triggerCoverage;

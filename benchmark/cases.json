@@ -1,182 +1,202 @@
 [
   {
-    "id": "b01",
+    "id": "mf01",
     "level": 1,
-    "spoken": "Welcome to your automated motion design studio.",
-    "prompt": "Titre minimaliste centré sur fond sombre avec lueur safran et apparition sur 'studio'."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "Welcome to MotionForge where one sentence builds an animated scene.",
+    "prompt": "Neon HUD glass panel activates on \"sentence\" with cyan rim light and subtle perspective grid."
   },
   {
-    "id": "b02",
+    "id": "mf02",
     "level": 1,
-    "spoken": "Write one sentence and watch the screen come alive.",
-    "prompt": "Texte cinétique mot par mot avec barre safran qui s'élargit sur 'alive'."
+    "language": "fr",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "Une seule phrase suffit pour lancer un rendu complet sans aucune image clé.",
+    "prompt": "Terminal de code tapant la commande MotionForge avec surlignage jaune sur \"phrase\"."
   },
   {
-    "id": "b03",
+    "id": "mf03",
     "level": 1,
-    "spoken": "Every cut stays crisp and synchronized to your voice.",
-    "prompt": "Transition cinétique propre suivie d'un titre percutant sur 'synchronized'."
+    "language": "en",
+    "format": "9:16",
+    "visualLanguage": "D",
+    "category": "tech-explainer",
+    "spoken": "Vertical stories stay sharp inside mobile safe margins from frame one.",
+    "prompt": "Glowing smartphone device frame pops in center on \"sharp\" with clean kinetic subtitles."
   },
   {
-    "id": "b04",
+    "id": "mf04",
     "level": 1,
-    "spoken": "No keyframes needed to build your first video.",
-    "prompt": "Fond grille perspective sombre avec titre audacieux sur 'first video'."
+    "language": "ar",
+    "format": "9:16",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "أهلاً بكم في استوديو التحريك الذكي لصناعة الفيديو.",
+    "prompt": "Neon HUD glass panel highlights Arabic title cleanly in right-to-left layout with cyan glow."
   },
   {
-    "id": "b05",
-    "level": 1,
-    "spoken": "Start from a blank page or drop your audio file.",
-    "prompt": "Apparition douce du texte 'blank page' avec lueur radiale dorée."
-  },
-  {
-    "id": "b06",
-    "level": 1,
-    "spoken": "Clean typography makes every explanation clear.",
-    "prompt": "Typographie éditoriale contrastée sur fond noir avec surlignage sur 'clear'."
-  },
-  {
-    "id": "b07",
+    "id": "mf05",
     "level": 2,
-    "spoken": "Our retention jumped three hundred percent in one month.",
-    "prompt": "Un graphique en barres animé monte progressivement, sur 'three hundred' la dernière barre s'illumine en safran."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "C",
+    "category": "number-heavy",
+    "spoken": "Retention jumped three hundred percent after syncing visuals to every word.",
+    "prompt": "Animated counter and rising bar chart surge on \"three hundred\" in perspective violet UI."
   },
   {
-    "id": "b08",
+    "id": "mf06",
     "level": 2,
-    "spoken": "Creators around the world publish in one hundred languages.",
-    "prompt": "Un globe 3D filaire tourne au centre pendant que les mots 'one hundred languages' apparaissent."
+    "language": "fr",
+    "format": "9:16",
+    "visualLanguage": "C",
+    "category": "tech-explainer",
+    "spoken": "La boîte de prompt s'incline en perspective pendant que l'interface répond.",
+    "prompt": "Fake UI prompt box tilted in 2.5D perspective with typing cursor and progress bar on \"perspective\"."
   },
   {
-    "id": "b09",
+    "id": "mf07",
     "level": 2,
-    "spoken": "Just click the export button and wait three seconds.",
-    "prompt": "Un curseur animé traverse l'écran et clique sur 'export' au moment du mot."
+    "language": "ar",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "number-heavy",
+    "spoken": "ارتفعت سرعة الإنتاج بنسبة ثلاثمئة بالمئة مع التزامن الصوتي الدقيق.",
+    "prompt": "Animated bar chart and counter pulse on \"ثلاثمئة\" with RTL Arabic kinetic subtitles."
   },
   {
-    "id": "b10",
+    "id": "mf08",
     "level": 2,
-    "spoken": "Bad automated videos feel like cheap digital glitch.",
-    "prompt": "Effet glitch chromatique RGB qui secoue l'écran sur le mot 'glitch'."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "Copper traces carry pulses straight into the neural silicon core.",
+    "prompt": "Macro CPU chip with glowing copper traces and data pulses locking in on \"silicon\"."
   },
   {
-    "id": "b11",
-    "level": 2,
-    "spoken": "Every spoken metric pops right on the beat.",
-    "prompt": "Graphique statistique animé avec focus sur le mot 'metric' synchronisé à la voix."
-  },
-  {
-    "id": "b12",
-    "level": 2,
-    "spoken": "Your timeline stays organized from start to finish.",
-    "prompt": "Une interface timeline claire défile pendant que le mot 'organized' s'affiche."
-  },
-  {
-    "id": "b13",
+    "id": "mf09",
     "level": 3,
-    "spoken": "Drop a flame directly on the character and watch him panic.",
-    "prompt": "Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "D",
+    "category": "story",
+    "spoken": "Pull back from the phone screen to reveal dusty legacy timelines covered in cobwebs.",
+    "prompt": "Continuous pull-back reveal from mobile frame into dusty After Effects monitor with cobwebs on \"legacy\"."
   },
   {
-    "id": "b14",
+    "id": "mf10",
     "level": 3,
-    "spoken": "Nobody touched this legacy timeline in five years.",
-    "prompt": "Dézoom : la scène était sur un téléphone, lui-même dans un After Effects poussiéreux couvert de toiles d'araignée."
+    "language": "fr",
+    "format": "16:9",
+    "visualLanguage": "B",
+    "category": "story",
+    "spoken": "Un curseur dépose une flamme sur le personnage de journal qui panique aussitôt.",
+    "prompt": "Cinematic golden light on newspaper character catching fire and panicking on \"flamme\"."
   },
   {
-    "id": "b15",
+    "id": "mf11",
     "level": 3,
-    "spoken": "This AI agent inspects every track and connects to the cloud.",
-    "prompt": "Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu'à un nuage."
+    "language": "en",
+    "format": "9:16",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "When a server fails, the mascot panics until the backup cloud connects.",
+    "prompt": "Mascot rig switches to panic emotion in orange rim light on \"fails\", then sparks burst on \"connects\"."
   },
   {
-    "id": "b16",
+    "id": "mf12",
     "level": 3,
-    "spoken": "The results look absolutely perfect on the first try.",
-    "prompt": "Un chat sur une licorne géante tire à la mitrailleuse, des lasers sortent de ses yeux. Sur le mot 'absolument', le mot s'écrase contre la montagne ; sur 'parfait', il la détruit."
+    "language": "ar",
+    "format": "9:16",
+    "visualLanguage": "C",
+    "category": "tech-explainer",
+    "spoken": "تتحول الواجهة البرمجية فوراً إلى خط زمني مترابط بدون أي تقطيع.",
+    "prompt": "2.5D perspective timeline UI with waveform and smooth ui-dive transition on \"مترابط\"."
   },
   {
-    "id": "b17",
-    "level": 3,
-    "spoken": "Watch our global servers scale up without any lag.",
-    "prompt": "Globe 3D filaire avec câbles lumineux reliés à un nuage sur 'servers'."
-  },
-  {
-    "id": "b18",
-    "level": 3,
-    "spoken": "Even broken legacy tools get replaced in one click.",
-    "prompt": "Un curseur dépose une icône sur une interface After Effects poussiéreuse puis glitch sur 'broken'."
-  },
-  {
-    "id": "b19",
+    "id": "mf13",
     "level": 4,
-    "spoken": "The newspaper host burns while analytics skyrocket behind him.",
-    "prompt": "Personnage de journal en feu qui panique devant un graphique en barres montant sur 'skyrocket'."
+    "language": "fr",
+    "format": "16:9",
+    "visualLanguage": "B",
+    "category": "story",
+    "spoken": "Les résultats deviennent absolument parfaits dès le premier essai.",
+    "prompt": "Unicorn cat fires lasers; on \"absolument\" the word crashes into the mountain, on \"parfaits\" glass shatters."
   },
   {
-    "id": "b20",
+    "id": "mf14",
     "level": 4,
-    "spoken": "Our AI robot scans the glitch and fixes the timeline.",
-    "prompt": "Robot IA avec loupe inspectant une timeline perturbée par un glitch chromatique sur 'glitch'."
+    "language": "en",
+    "format": "9:16",
+    "visualLanguage": "A",
+    "category": "number-heavy",
+    "spoken": "Forty-two million frames rendered across one hundred global languages.",
+    "prompt": "3D wireframe globe orbits with 2.5D parallax while counter climbs to forty-two million on \"global\"."
   },
   {
-    "id": "b21",
+    "id": "mf15",
     "level": 4,
-    "spoken": "Zoom out from the laser battle straight into the editor.",
-    "prompt": "Chat sur licorne tirant des lasers puis dézoom caméra vers une interface timeline poussiéreuse avec toiles d'araignée."
+    "language": "ar",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "يفحص الروبوت الذكي كل مسار صوتي بدقة متناهية قبل التصدير النهائي.",
+    "prompt": "AI robot inspector scans timeline with magnifying loupe and network cloud cables on \"بدقة\"."
   },
   {
-    "id": "b22",
+    "id": "mf16",
     "level": 4,
-    "spoken": "Cloud cables power up a global network of charts.",
-    "prompt": "Câbles lumineux connectés au nuage alimentant un globe 3D filaire et un graphique statistique."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "C",
+    "category": "tech-explainer",
+    "spoken": "Notification cards cascade smoothly in perspective while tasks finish.",
+    "prompt": "Perspective notification stack cascades in 2.5D depth and triggers confetti burst on \"finish\"."
   },
   {
-    "id": "b23",
-    "level": 4,
-    "spoken": "When the word crashes down the mountain shatters completely.",
-    "prompt": "Montagne destructible qui se fissure sur 'crashes' puis explose en débris sur 'shatters'."
-  },
-  {
-    "id": "b24",
-    "level": 4,
-    "spoken": "A cursor drops fire onto the dusty timeline and clears the cobwebs.",
-    "prompt": "Interface After Effects couverte de toiles d'araignée où un curseur dépose une flamme qui embrase l'écran."
-  },
-  {
-    "id": "b25",
+    "id": "mf17",
     "level": 5,
-    "spoken": "From dusty keyframes to AI-powered laser unicorns in seconds.",
-    "prompt": "Dézoom sur un After Effects poussiéreux couvert de toiles d'araignée qui explose vers un chat sur licorne tirant des lasers."
+    "language": "en",
+    "format": "9:16",
+    "visualLanguage": "A",
+    "category": "tech-explainer",
+    "spoken": "Every chip pulse, terminal keyword, and whoosh stays locked within three frames.",
+    "prompt": "Macro chip transitions via zoom-through into terminal typing with yellow keyword on \"locked\"."
   },
   {
-    "id": "b26",
+    "id": "mf18",
     "level": 5,
-    "spoken": "Our robot inspects global growth while the character celebrates.",
-    "prompt": "Robot IA à loupe connecté au nuage par des câbles au-dessus d'un globe 3D et d'un graphique en barres."
+    "language": "fr",
+    "format": "9:16",
+    "visualLanguage": "D",
+    "category": "story",
+    "spoken": "La console portable affiche le score final pendant que les confettis explosent.",
+    "prompt": "Handheld console pop device frame with glowing cyan outline and confetti burst on \"explosent\"."
   },
   {
-    "id": "b27",
+    "id": "mf19",
     "level": 5,
-    "spoken": "Every single word triggers precise motion and crisp subtitles.",
-    "prompt": "Un curseur dépose une flamme sur un personnage de journal qui panique pendant que 'precise' s'écrase."
+    "language": "ar",
+    "format": "9:16",
+    "visualLanguage": "B",
+    "category": "story",
+    "spoken": "يتحول المشهد الذهبي بسلاسة تامة نحو النجاح الساحق في النهاية.",
+    "prompt": "Cinematic golden bokeh pushes in smoothly on happy mascot rig with confetti burst on \"النجاح\"."
   },
   {
-    "id": "b28",
+    "id": "mf20",
     "level": 5,
-    "spoken": "Smash through creative limits and ship your video today.",
-    "prompt": "Chat sur licorne tirant des lasers vers une montagne destructible avec explosion sur 'smash' et globe 3D."
-  },
-  {
-    "id": "b29",
-    "level": 5,
-    "spoken": "Seamless camera motion ties charts, robots, and cloud together.",
-    "prompt": "Dézoom caméra continu révélant un robot IA avec loupe, câbles vers un nuage et graphique en barres."
-  },
-  {
-    "id": "b30",
-    "level": 5,
-    "spoken": "Broadcast quality motion design rendered fast at ten eighty p.",
-    "prompt": "Scène finale cohérente : globe 3D filaire, graphique safran, robot inspecteur et transition flash sur 'ten eighty p'."
+    "language": "en",
+    "format": "16:9",
+    "visualLanguage": "A",
+    "category": "number-heavy",
+    "spoken": "Twenty benchmark scripts pass at minus fourteen LUFS with zero static frames.",
+    "prompt": "HUD glass panel merges with rising counter chart and proud mascot with confetti on \"pass\"."
   }
 ]

@@ -1,43 +1,52 @@
 {
-  "timestamp": "2026-12-06T11:29:08.341Z",
+  "timestamp": "2026-12-06T16:47:37.788Z",
   "overallAvg": 93,
+  "allGatesPassed": 20,
   "levelSummary": [
     {
       "level": 1,
-      "count": 6,
+      "count": 4,
       "avg": 93,
+      "gatesPassed": 4,
       "passed": true
     },
     {
       "level": 2,
-      "count": 6,
+      "count": 4,
       "avg": 93,
+      "gatesPassed": 4,
       "passed": true
     },
     {
       "level": 3,
-      "count": 6,
-      "avg": 93,
+      "count": 4,
+      "avg": 92,
+      "gatesPassed": 4,
       "passed": true
     },
     {
       "level": 4,
-      "count": 6,
-      "avg": 93,
+      "count": 4,
+      "avg": 92,
+      "gatesPassed": 4,
       "passed": true
     },
     {
       "level": 5,
-      "count": 6,
+      "count": 4,
       "avg": 93,
+      "gatesPassed": 4,
       "passed": true
     }
   ],
   "results": [
     {
-      "id": "b01",
+      "id": "mf01",
       "level": 1,
-      "prompt": "Titre minimaliste centré sur fond sombre avec lueur safran et apparition sur 'studio'.",
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "Neon HUD glass panel activates on \"sentence\" with cyan rim light and subtle perspective grid.",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -50,16 +59,35 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop"
+        "parallax-backdrop",
+        "hud-glass-panel",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b01\\render_1080p.mp4",
-      "renderMs": 3055
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.28,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "integratedLufs": -14,
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\mf01\\render_1080p.mp4",
+      "renderMs": 95019
     },
     {
-      "id": "b02",
+      "id": "mf02",
       "level": 1,
-      "prompt": "Texte cinétique mot par mot avec barre safran qui s'élargit sur 'alive'.",
+      "language": "fr",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "Terminal de code tapant la commande MotionForge avec surlignage jaune sur \"phrase\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -72,16 +100,33 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "animated-bar-chart"
+        "parallax-backdrop",
+        "terminal-code",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2128
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.09,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2271
     },
     {
-      "id": "b03",
+      "id": "mf03",
       "level": 1,
-      "prompt": "Transition cinétique propre suivie d'un titre percutant sur 'synchronized'.",
+      "language": "en",
+      "format": "9:16",
+      "visualLanguage": "D",
+      "prompt": "Glowing smartphone device frame pops in center on \"sharp\" with clean kinetic subtitles.",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -94,20 +139,39 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop"
+        "parallax-backdrop",
+        "chip-macro",
+        "device-frame",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2228
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.4,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 1879
     },
     {
-      "id": "b04",
+      "id": "mf04",
       "level": 1,
-      "prompt": "Fond grille perspective sombre avec titre audacieux sur 'first video'.",
+      "language": "ar",
+      "format": "9:16",
+      "visualLanguage": "A",
+      "prompt": "Neon HUD glass panel highlights Arabic title cleanly in right-to-left layout with cyan glow.",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
         "readability": 91,
-        "wordTiming": 92,
+        "wordTiming": 89,
         "visualQuality": 95,
         "smoothness": 96,
         "average": 93,
@@ -115,57 +179,35 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop"
+        "parallax-backdrop",
+        "hud-glass-panel",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2256
-    },
-    {
-      "id": "b05",
-      "level": 1,
-      "prompt": "Apparition douce du texte 'blank page' avec lueur radiale dorée.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.62,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
       },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop"
-      ],
-      "renderMs": 2148
+      "integratedLufs": -14,
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\mf04\\render_1080p.mp4",
+      "renderMs": 64735
     },
     {
-      "id": "b06",
-      "level": 1,
-      "prompt": "Typographie éditoriale contrastée sur fond noir avec surlignage sur 'clear'.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop"
-      ],
-      "renderMs": 2185
-    },
-    {
-      "id": "b07",
+      "id": "mf05",
       "level": 2,
-      "prompt": "Un graphique en barres animé monte progressivement, sur 'three hundred' la dernière barre s'illumine en safran.",
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "C",
+      "prompt": "Animated counter and rising bar chart surge on \"three hundred\" in perspective violet UI.",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -178,279 +220,312 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "animated-bar-chart"
+        "parallax-backdrop",
+        "fake-ui-prompt",
+        "counter-chart",
+        "particles-burst",
+        "kinetic-text"
       ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.36,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2252
+    },
+    {
+      "id": "mf06",
+      "level": 2,
+      "language": "fr",
+      "format": "9:16",
+      "visualLanguage": "C",
+      "prompt": "Fake UI prompt box tilted in 2.5D perspective with typing cursor and progress bar on \"perspective\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "fake-ui-prompt",
+        "counter-chart",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.37,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 1880
+    },
+    {
+      "id": "mf07",
+      "level": 2,
+      "language": "ar",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "Animated bar chart and counter pulse on \"ثلاثمئة\" with RTL Arabic kinetic subtitles.",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "counter-chart",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.29,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2214
+    },
+    {
+      "id": "mf08",
+      "level": 2,
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "Macro CPU chip with glowing copper traces and data pulses locking in on \"silicon\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "chip-macro",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.3,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2155
+    },
+    {
+      "id": "mf09",
+      "level": 3,
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "D",
+      "prompt": "Continuous pull-back reveal from mobile frame into dusty After Effects monitor with cobwebs on \"legacy\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "chip-macro",
+        "device-frame",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.16,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 1978
+    },
+    {
+      "id": "mf10",
+      "level": 3,
+      "language": "fr",
+      "format": "16:9",
+      "visualLanguage": "B",
+      "prompt": "Cinematic golden light on newspaper character catching fire and panicking on \"flamme\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 77,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 90,
+        "fixes": [
+          "Include unicorn-laser action layer"
+        ],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "newspaper-panic",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.06,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2278
+    },
+    {
+      "id": "mf11",
+      "level": 3,
+      "language": "en",
+      "format": "9:16",
+      "visualLanguage": "A",
+      "prompt": "Mascot rig switches to panic emotion in orange rim light on \"fails\", then sparks burst on \"connects\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "newspaper-panic",
+        "mascot-rig",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.31,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2105
+    },
+    {
+      "id": "mf12",
+      "level": 3,
+      "language": "ar",
+      "format": "9:16",
+      "visualLanguage": "C",
+      "prompt": "2.5D perspective timeline UI with waveform and smooth ui-dive transition on \"مترابط\".",
+      "attempts": 1,
+      "finalScore": {
+        "fidelity": 93,
+        "readability": 91,
+        "wordTiming": 92,
+        "visualQuality": 95,
+        "smoothness": 96,
+        "average": 93,
+        "fixes": [],
+        "evaluator": "local-visual-critic"
+      },
+      "componentsUsed": [
+        "parallax-backdrop",
+        "fake-ui-timeline",
+        "particles-burst",
+        "kinetic-text"
+      ],
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.29,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
       "renderMs": 1989
     },
     {
-      "id": "b08",
-      "level": 2,
-      "prompt": "Un globe 3D filaire tourne au centre pendant que les mots 'one hundred languages' apparaissent.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "globe-3d-wireframe"
-      ],
-      "renderMs": 2178
-    },
-    {
-      "id": "b09",
-      "level": 2,
-      "prompt": "Un curseur animé traverse l'écran et clique sur 'export' au moment du mot.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles"
-      ],
-      "renderMs": 2211
-    },
-    {
-      "id": "b10",
-      "level": 2,
-      "prompt": "Effet glitch chromatique RGB qui secoue l'écran sur le mot 'glitch'.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "glitch-chromatic"
-      ],
-      "renderMs": 2110
-    },
-    {
-      "id": "b11",
-      "level": 2,
-      "prompt": "Graphique statistique animé avec focus sur le mot 'metric' synchronisé à la voix.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "animated-bar-chart"
-      ],
-      "renderMs": 2148
-    },
-    {
-      "id": "b12",
-      "level": 2,
-      "prompt": "Une interface timeline claire défile pendant que le mot 'organized' s'affiche.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network"
-      ],
-      "renderMs": 1947
-    },
-    {
-      "id": "b13",
-      "level": 3,
-      "prompt": "Un curseur dépose une flamme sur un personnage de journal : il prend feu et panique.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles"
-      ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b13\\render_1080p.mp4",
-      "renderMs": 2323
-    },
-    {
-      "id": "b14",
-      "level": 3,
-      "prompt": "Dézoom : la scène était sur un téléphone, lui-même dans un After Effects poussiéreux couvert de toiles d'araignée.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs"
-      ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b14\\render_1080p.mp4",
-      "renderMs": 1102
-    },
-    {
-      "id": "b15",
-      "level": 3,
-      "prompt": "Un robot IA inspecte une timeline avec une loupe, des câbles se branchent jusqu'à un nuage.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network"
-      ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b15\\render_1080p.mp4",
-      "renderMs": 2029
-    },
-    {
-      "id": "b16",
-      "level": 3,
-      "prompt": "Un chat sur une licorne géante tire à la mitrailleuse, des lasers sortent de ses yeux. Sur le mot 'absolument', le mot s'écrase contre la montagne ; sur 'parfait', il la détruit.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "unicorn-cat-laser",
-        "mountain-destructible",
-        "word-crash-impact",
-        "explosion-shatter"
-      ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b16\\render_1080p.mp4",
-      "renderMs": 2796
-    },
-    {
-      "id": "b17",
-      "level": 3,
-      "prompt": "Globe 3D filaire avec câbles lumineux reliés à un nuage sur 'servers'.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "globe-3d-wireframe"
-      ],
-      "renderMs": 2118
-    },
-    {
-      "id": "b18",
-      "level": 3,
-      "prompt": "Un curseur dépose une icône sur une interface After Effects poussiéreuse puis glitch sur 'broken'.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 92,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles",
-        "glitch-chromatic"
-      ],
-      "renderMs": 1343
-    },
-    {
-      "id": "b19",
+      "id": "mf13",
       "level": 4,
-      "prompt": "Personnage de journal en feu qui panique devant un graphique en barres montant sur 'skyrocket'.",
+      "language": "fr",
+      "format": "16:9",
+      "visualLanguage": "B",
+      "prompt": "Unicorn cat fires lasers; on \"absolument\" the word crashes into the mountain, on \"parfaits\" glass shatters.",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -463,19 +538,37 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles",
-        "animated-bar-chart"
+        "parallax-backdrop",
+        "newspaper-panic",
+        "unicorn-laser",
+        "mascot-rig",
+        "glass-shatter",
+        "kinetic-text"
       ],
-      "renderMs": 2111
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.78,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "integratedLufs": -14,
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\mf13\\render_1080p.mp4",
+      "renderMs": 107850
     },
     {
-      "id": "b20",
+      "id": "mf14",
       "level": 4,
-      "prompt": "Robot IA avec loupe inspectant une timeline perturbée par un glitch chromatique sur 'glitch'.",
+      "language": "en",
+      "format": "9:16",
+      "visualLanguage": "A",
+      "prompt": "3D wireframe globe orbits with 2.5D parallax while counter climbs to forty-two million on \"global\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -488,23 +581,40 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "glitch-chromatic"
+        "parallax-backdrop",
+        "chip-macro",
+        "counter-chart",
+        "globe-wireframe",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 1993
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.74,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 1940
     },
     {
-      "id": "b21",
+      "id": "mf15",
       "level": 4,
-      "prompt": "Chat sur licorne tirant des lasers puis dézoom caméra vers une interface timeline poussiéreuse avec toiles d'araignée.",
+      "language": "ar",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "AI robot inspector scans timeline with magnifying loupe and network cloud cables on \"بدقة\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
         "readability": 91,
-        "wordTiming": 89,
+        "wordTiming": 92,
         "visualQuality": 95,
         "smoothness": 96,
         "average": 93,
@@ -512,48 +622,76 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs",
-        "unicorn-cat-laser",
-        "mountain-destructible",
-        "word-crash-impact",
-        "explosion-shatter",
-        "robot-inspector-loupe",
-        "cloud-cables-network"
+        "parallax-backdrop",
+        "fake-ui-timeline",
+        "robot-inspector",
+        "globe-wireframe",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 1739
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.67,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2418
     },
     {
-      "id": "b22",
+      "id": "mf16",
       "level": 4,
-      "prompt": "Câbles lumineux connectés au nuage alimentant un globe 3D filaire et un graphique statistique.",
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "C",
+      "prompt": "Perspective notification stack cascades in 2.5D depth and triggers confetti burst on \"finish\".",
       "attempts": 1,
       "finalScore": {
-        "fidelity": 93,
+        "fidelity": 77,
         "readability": 91,
-        "wordTiming": 89,
+        "wordTiming": 92,
         "visualQuality": 95,
         "smoothness": 96,
-        "average": 93,
-        "fixes": [],
+        "average": 90,
+        "fixes": [
+          "Include unicorn-laser action layer"
+        ],
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "animated-bar-chart",
-        "globe-3d-wireframe"
+        "parallax-backdrop",
+        "fake-ui-notifications",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2027
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.29,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 2202
     },
     {
-      "id": "b23",
-      "level": 4,
-      "prompt": "Montagne destructible qui se fissure sur 'crashes' puis explose en débris sur 'shatters'.",
+      "id": "mf17",
+      "level": 5,
+      "language": "en",
+      "format": "9:16",
+      "visualLanguage": "A",
+      "prompt": "Macro chip transitions via zoom-through into terminal typing with yellow keyword on \"locked\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -566,97 +704,34 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "unicorn-cat-laser",
-        "mountain-destructible",
-        "word-crash-impact",
-        "explosion-shatter"
+        "parallax-backdrop",
+        "chip-macro",
+        "terminal-code",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2565
-    },
-    {
-      "id": "b24",
-      "level": 4,
-      "prompt": "Interface After Effects couverte de toiles d'araignée où un curseur dépose une flamme qui embrase l'écran.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.22,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
       },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles"
-      ],
-      "renderMs": 1352
+      "renderMs": 1693
     },
     {
-      "id": "b25",
+      "id": "mf18",
       "level": 5,
-      "prompt": "Dézoom sur un After Effects poussiéreux couvert de toiles d'araignée qui explose vers un chat sur licorne tirant des lasers.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs",
-        "unicorn-cat-laser",
-        "mountain-destructible",
-        "word-crash-impact",
-        "explosion-shatter"
-      ],
-      "renderMs": 1842
-    },
-    {
-      "id": "b26",
-      "level": 5,
-      "prompt": "Robot IA à loupe connecté au nuage par des câbles au-dessus d'un globe 3D et d'un graphique en barres.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
-      },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "animated-bar-chart",
-        "globe-3d-wireframe"
-      ],
-      "renderMs": 1982
-    },
-    {
-      "id": "b27",
-      "level": 5,
-      "prompt": "Un curseur dépose une flamme sur un personnage de journal qui panique pendant que 'precise' s'écrase.",
+      "language": "fr",
+      "format": "9:16",
+      "visualLanguage": "D",
+      "prompt": "Handheld console pop device frame with glowing cyan outline and confetti burst on \"explosent\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -669,18 +744,34 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "newspaper-character",
-        "cursor-drag-drop",
-        "fire-panic-particles"
+        "parallax-backdrop",
+        "chip-macro",
+        "device-frame",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2260
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.28,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "renderMs": 1825
     },
     {
-      "id": "b28",
+      "id": "mf19",
       "level": 5,
-      "prompt": "Chat sur licorne tirant des lasers vers une montagne destructible avec explosion sur 'smash' et globe 3D.",
+      "language": "ar",
+      "format": "9:16",
+      "visualLanguage": "B",
+      "prompt": "Cinematic golden bokeh pushes in smoothly on happy mascot rig with confetti burst on \"النجاح\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -693,46 +784,35 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "unicorn-cat-laser",
-        "mountain-destructible",
-        "word-crash-impact",
-        "explosion-shatter",
-        "globe-3d-wireframe"
+        "parallax-backdrop",
+        "mascot-rig",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "renderMs": 2486
-    },
-    {
-      "id": "b29",
-      "level": 5,
-      "prompt": "Dézoom caméra continu révélant un robot IA avec loupe, câbles vers un nuage et graphique en barres.",
-      "attempts": 1,
-      "finalScore": {
-        "fidelity": 93,
-        "readability": 91,
-        "wordTiming": 89,
-        "visualQuality": 95,
-        "smoothness": 96,
-        "average": 93,
-        "fixes": [],
-        "evaluator": "local-visual-critic"
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.34,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
       },
-      "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "camera-zoom-out-nested",
-        "after-effects-dusty-cobwebs",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "animated-bar-chart"
-      ],
-      "renderMs": 1192
+      "integratedLufs": -14,
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\mf19\\render_1080p.mp4",
+      "renderMs": 73593
     },
     {
-      "id": "b30",
+      "id": "mf20",
       "level": 5,
-      "prompt": "Scène finale cohérente : globe 3D filaire, graphique safran, robot inspecteur et transition flash sur 'ten eighty p'.",
+      "language": "en",
+      "format": "16:9",
+      "visualLanguage": "A",
+      "prompt": "HUD glass panel merges with rising counter chart and proud mascot with confetti on \"pass\".",
       "attempts": 1,
       "finalScore": {
         "fidelity": 93,
@@ -745,15 +825,28 @@
         "evaluator": "local-visual-critic"
       },
       "componentsUsed": [
-        "kinetic-transition-wipe",
-        "word-kinetic-pop",
-        "robot-inspector-loupe",
-        "cloud-cables-network",
-        "animated-bar-chart",
-        "globe-3d-wireframe"
+        "parallax-backdrop",
+        "mascot-rig",
+        "counter-chart",
+        "particles-burst",
+        "kinetic-text"
       ],
-      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\b30\\render_1080p.mp4",
-      "renderMs": 2025
+      "qualityGate": {
+        "passed": true,
+        "hardCutCount": 0,
+        "unintentionalHardCuts": 0,
+        "anchorOverlapOk": true,
+        "noStaticSegmentOk": true,
+        "wordHitOffsetMaxFrames": 0,
+        "safeMarginsOk": true,
+        "eventsPerSecond": 1.29,
+        "rhythmOk": true,
+        "loudnessOk": true,
+        "failures": []
+      },
+      "integratedLufs": -14,
+      "mp4Path": "C:\\Users\\IlRay\\Desktop\\Project\\motiongraphic\\benchmark\\renders\\mf20\\render_1080p.mp4",
+      "renderMs": 109034
     }
   ]
 }

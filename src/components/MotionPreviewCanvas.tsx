@@ -3,6 +3,111 @@ import type { AspectFormat, LibraryAsset, StoryboardBlock, StylePreset } from '.
 import { compileBlockProcedural } from '../engine/motionCompiler';
 import { renderMotionFrame } from '../engine/motionRenderer';
 
+type MotionDrawFn = (
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  tMs: number,
+  motionLib: Record<string, unknown>,
+) => void;
+
+const compiledDrawCache = new Map<string, MotionDrawFn | null>();
+
+function getCachedDrawFn(drawBody: string): MotionDrawFn | null {
+  if (compiledDrawCache.has(drawBody)) {
+    return compiledDrawCache.get(drawBody) ?? null;
+  }
+  try {
+    const fn = new Function('ctx', 'w', 'h', 'tMs', 'MotionLib', drawBody) as MotionDrawFn;
+    compiledDrawCache.set(drawBody, fn);
+    return fn;
+  } catch {
+    compiledDrawCache.set(drawBody, null);
+    return null;
+  }
+}
+
+function renderBlockFrame(opts: {
+  ctx: CanvasRenderingContext2D;
+  canvas: HTMLCanvasElement;
+  clampedT: number;
+  blocks: StoryboardBlock[];
+  stylePreset: StylePreset;
+  assets: LibraryAsset[];
+  videoElement: HTMLVideoElement | null;
+  subtitlesEnabled: boolean;
+  subtitlePosition: 'bottom' | 'center';
+}) {
+  const {
+    ctx,
+    canvas,
+    clampedT,
+    blocks,
+    stylePreset,
+    assets,
+    videoElement,
+    subtitlesEnabled,
+    subtitlePosition,
+  } = opts;
+  const activeIdx = blocks.findIndex((b) => clampedT >= b.startS && clampedT <= b.endS);
+  const idx = activeIdx >= 0 ? activeIdx : 0;
+  const activeBlock = blocks[idx];
+  if (!activeBlock) return;
+
+  const dur = Math.max(0.1, activeBlock.endS - activeBlock.startS);
+  const localS = Math.max(0, clampedT - activeBlock.startS);
+  const progress = localS / dur;
+
+  const motionLib = (window as unknown as { MotionLib?: Record<string, unknown> }).MotionLib;
+  if (activeBlock.generatedDrawBody && motionLib) {
+    const fn = getCachedDrawFn(activeBlock.generatedDrawBody);
+    if (fn) {
+      try {
+        ctx.save();
+        ctx.fillStyle = stylePreset.bg || '#050508';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Fit 1920x1080 coordinate space cleanly inside any format (16:9, 9:16, 1:1)
+        const scale = Math.min(canvas.width / 1920, canvas.height / 1080);
+        const drawW = 1920 * scale;
+        const drawH = 1080 * scale;
+        const offsetX = (canvas.width - drawW) / 2;
+        const offsetY = (canvas.height - drawH) / 2;
+
+        // Smooth cross-block animated handoff during the first 0.35s
+        const transitionT = activeBlock.transition === 'animated' && idx > 0 ? Math.min(1, localS / 0.35) : 1;
+        const handoffScale = 1 + (1 - transitionT) * 0.06;
+
+        ctx.translate(offsetX + drawW / 2, offsetY + drawH / 2);
+        ctx.scale(scale * handoffScale, scale * handoffScale);
+        ctx.translate(-960, -540);
+        ctx.globalAlpha = 0.35 + 0.65 * transitionT;
+
+        fn(ctx, 1920, 1080, localS * 1000, motionLib);
+        ctx.restore();
+        return;
+      } catch {
+        ctx.restore();
+      }
+    }
+  }
+
+  const scene = activeBlock.compiledScene ?? compileBlockProcedural(activeBlock, stylePreset);
+  renderMotionFrame({
+    ctx,
+    width: canvas.width,
+    height: canvas.height,
+    block: activeBlock,
+    scene,
+    progress,
+    globalTimeS: clampedT,
+    assets,
+    videoElement,
+    subtitlesEnabled,
+    subtitlePosition,
+  });
+}
+
 interface MotionPreviewCanvasProps {
   blocks: StoryboardBlock[];
   stylePreset: StylePreset;
@@ -73,22 +178,12 @@ export const MotionPreviewCanvas: React.FC<MotionPreviewCanvasProps> = ({
 
     const drawAt = (t: number) => {
       const clampedT = Math.max(0, Math.min(totalDurationS, t));
-      const activeBlock =
-        blocks.find((b) => clampedT >= b.startS && clampedT <= b.endS) || blocks[0];
-      if (!activeBlock) return;
-      const dur = Math.max(0.1, activeBlock.endS - activeBlock.startS);
-      const progress = (clampedT - activeBlock.startS) / dur;
-      const scene =
-        activeBlock.compiledScene ?? compileBlockProcedural(activeBlock, stylePreset);
-
-      renderMotionFrame({
+      renderBlockFrame({
         ctx,
-        width: canvas.width,
-        height: canvas.height,
-        block: activeBlock,
-        scene,
-        progress,
-        globalTimeS: clampedT,
+        canvas,
+        clampedT,
+        blocks,
+        stylePreset,
         assets,
         videoElement: videoRef.current,
         subtitlesEnabled,
@@ -132,20 +227,12 @@ export const MotionPreviewCanvas: React.FC<MotionPreviewCanvasProps> = ({
     if (!canvas || !ctx || blocks.length === 0) return;
 
     const clampedT = Math.max(0, Math.min(totalDurationS, currentTimeS));
-    const activeBlock =
-      blocks.find((b) => clampedT >= b.startS && clampedT <= b.endS) || blocks[0];
-    const dur = Math.max(0.1, activeBlock.endS - activeBlock.startS);
-    const scene =
-      activeBlock.compiledScene ?? compileBlockProcedural(activeBlock, stylePreset);
-
-    renderMotionFrame({
+    renderBlockFrame({
       ctx,
-      width: canvas.width,
-      height: canvas.height,
-      block: activeBlock,
-      scene,
-      progress: (clampedT - activeBlock.startS) / dur,
-      globalTimeS: clampedT,
+      canvas,
+      clampedT,
+      blocks,
+      stylePreset,
       assets,
       videoElement: videoRef.current,
       subtitlesEnabled,

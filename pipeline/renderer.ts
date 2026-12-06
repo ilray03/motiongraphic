@@ -32,6 +32,8 @@ export async function renderSceneWithPlaywright(opts: {
   html: string;
   outDir: string;
   durationMs: number;
+  width?: number;
+  height?: number;
   audioWavPath?: string;
   fps?: number;
   encodeMp4?: boolean;
@@ -43,6 +45,8 @@ export async function renderSceneWithPlaywright(opts: {
     html,
     outDir,
     durationMs,
+    width = 1920,
+    height = 1080,
     audioWavPath,
     fps = 30,
     encodeMp4 = false,
@@ -63,7 +67,7 @@ export async function renderSceneWithPlaywright(opts: {
       args: ['--no-sandbox', '--disable-gpu-sandbox'],
     }));
 
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const page = await browser.newPage({ viewport: { width, height } });
   const keyframePaths: string[] = [];
   const keyframeBuffers: Buffer[] = [];
 

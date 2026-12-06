@@ -181,6 +181,22 @@ export const ExportStep: React.FC<ExportStepProps> = ({
           >
             <Download size={14} /> Download motion.storyboard/1 JSON
           </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              const flowText = project.blocks
+                .map((b, i) => {
+                  const asciiIdea = (b.idea || b.spokenText).replace(/[^\x20-\x7E]/g, '').trim() || 'High-tech motion graphics visual';
+                  const dur = Math.max(1, b.endS - b.startS).toFixed(1);
+                  return `[block-${i + 1} | ${project.format} | ${dur}s | Style ${stylePreset.name}]\nVisual: ${asciiIdea}.\nCamera: continuous 2.5D parallax push-in, anchored transition "${b.transition}" (0.5s overlap).\nPalette: ${stylePreset.bg} backdrop, ${stylePreset.accent} rim light, ${stylePreset.secondary} highlights.\nStrict constraint: no speech, no subtitles, no text, no watermarks.`;
+                })
+                .join('\n\n');
+              triggerFileDownload(flowText, `${slug}-google-flow-prompts.txt`, 'text/plain');
+            }}
+          >
+            <Download size={14} /> Export Google Flow Prompts (.txt)
+          </button>
         </div>
       </div>
     </div>

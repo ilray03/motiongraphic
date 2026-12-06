@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bot,
+  Brain,
   FolderOpen,
   Home,
   Palette,
+  Plus,
   RotateCcw,
   Trash2,
   Upload,
@@ -15,6 +17,7 @@ import type {
   CutSegment,
   LibraryAsset,
   Project,
+  SfxEvent,
   StoryboardBlock,
   StudioStep,
   StudioView,
@@ -32,6 +35,13 @@ import {
   buildSegmentsFromScriptAndWaveform,
 } from '../engine/audioEngine';
 import { compileBlockProcedural, generateLocalMagicIdea } from '../engine/motionCompiler';
+import {
+  fetchPipelineStatus,
+  fetchStyleMemory,
+  mutateStyleMemory,
+  type PipelineStatus,
+  type StyleMemorySnapshot,
+} from '../engine/pipelineClient';
 
 interface StudioShellProps {
   project: Project;
@@ -70,6 +80,23 @@ export const StudioShell: React.FC<StudioShellProps> = ({
 }) => {
   const [view, setView] = useState<StudioView>('project');
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [pipelineStatus, setPipelineStatus] = useState<PipelineStatus | null>(null);
+  const [styleMemory, setStyleMemory] = useState<StyleMemorySnapshot | null>(null);
+  const [newRule, setNewRule] = useState('');
+
+  useEffect(() => {
+    void fetchPipelineStatus().then((st) => {
+      if (st) setPipelineStatus(st);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (view === 'styles') {
+      void fetchStyleMemory().then((mem) => {
+        if (mem) setStyleMemory(mem);
+      });
+    }
+  }, [view]);
 
   const activeStyle = styles.find((s) => s.id === project.styleId) || styles[0];
 
@@ -212,7 +239,13 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             <Bot size={14} />{' '}
             {aiConfig.provider === 'local' ? 'AI: Local Free' : `AI: ${aiConfig.provider}`}
           </button>
-          <span className="free-badge">Local Engine · Free</span>
+          <span className="free-badge">
+            {pipelineStatus?.available
+              ? pipelineStatus.hasGeminiKey
+                ? `AI Pipeline · ${pipelineStatus.model}`
+                : 'AI Pipeline · Local'
+              : 'Local Engine · Free'}
+          </span>
           <button
             type="button"
             className="btn sm ghost"
@@ -276,6 +309,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                           styleId: st.id,
                           blocks: project.blocks.map((b) => ({
                             ...b,
+                            generatedDrawBody: undefined,
                             compiledScene: compileBlockProcedural(b, st),
                           })),
                         });
@@ -311,6 +345,117 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             >
               + Create custom style preset
             </button>
+
+            <div className="panel" style={{ display: 'grid', gap: 12, marginTop: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <p className="eyebrow" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Brain size={14} style={{ color: 'var(--accent)' }} /> Learned AI Style Memory
+                  </p>
+                  <h3 style={{ fontSize: 17, marginTop: 4 }}>
+                    Rules taught from your frame feedback &amp; top renders
+                  </h3>
+                </div>
+                {styleMemory && (
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--mute)' }}>
+                    {styleMemory.preferences.length} rules · {styleMemory.topSolutions.length} saved solutions
+                  </span>
+                )}
+              </div>
+
+              {styleMemory ? (
+                <>
+                  <form
+                    style={{ display: 'flex', gap: 8 }}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!newRule.trim()) return;
+                      const rule = newRule.trim();
+                      setNewRule('');
+                      void mutateStyleMemory('add', rule).then((updated) => {
+                        if (updated) setStyleMemory(updated);
+                      });
+                    }}
+                  >
+                    <input
+                      className="input"
+                      placeholder='Teach a persistent style rule (e.g. "Keep kinetic titles large with saffron underline")'
+                      value={newRule}
+                      onChange={(e) => setNewRule(e.target.value)}
+                    />
+                    <button type="submit" className="btn p">
+                      <Plus size={14} /> Teach rule
+                    </button>
+                  </form>
+
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    {styleMemory.preferences.map((pref) => (
+                      <div
+                        key={pref}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          background: 'var(--s1)',
+                          border: '1px solid var(--line)',
+                          fontSize: 13,
+                        }}
+                      >
+                        <span>{pref}</span>
+                        <button
+                          type="button"
+                          className="btn sm ghost"
+                          title="Forget rule"
+                          onClick={() => {
+                            void mutateStyleMemory('remove', pref).then((updated) => {
+                              if (updated) setStyleMemory(updated);
+                            });
+                          }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {styleMemory.topSolutions.length > 0 && (
+                    <div style={{ display: 'grid', gap: 6, marginTop: 4 }}>
+                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--mute)' }}>
+                        TOP LEARNED SCENES (FEW-SHOT EXAMPLES)
+                      </div>
+                      {styleMemory.topSolutions.slice(0, 4).map((sol) => (
+                        <div
+                          key={`${sol.prompt}-${sol.recordedAt}`}
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            background: 'var(--s0)',
+                            border: '1px solid var(--line)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 10,
+                            fontSize: 12.5,
+                          }}
+                        >
+                          <span style={{ color: 'var(--fg3)' }}>{sol.prompt}</span>
+                          <span className="mono" style={{ color: 'var(--accent)', whiteSpace: 'nowrap' }}>
+                            {sol.score}/100
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p style={{ fontSize: 13, color: 'var(--mute)' }}>
+                  Run the local dev server (`npm run dev`) to inspect and edit live `style-memory.json` rules.
+                </p>
+              )}
+            </div>
           </div>
         )}
 
@@ -410,11 +555,23 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                 styleId,
                 blocks: project.blocks.map((b) => ({
                   ...b,
+                  generatedDrawBody: undefined,
                   compiledScene: compileBlockProcedural(b, nextStyle),
                 })),
               });
             }}
             onUpdateBlocks={(blocks) => onUpdateProject({ ...project, blocks })}
+            onApplyMagicResult={(blocks, sfxEvents?: SfxEvent[]) =>
+              onUpdateProject({
+                ...project,
+                blocks,
+                finishing:
+                  sfxEvents && sfxEvents.length > 0
+                    ? { ...project.finishing, sfxEvents }
+                    : project.finishing,
+                updatedAt: new Date().toISOString(),
+              })
+            }
             onStartEdit={() => setStep('edit')}
           />
         )}
