@@ -24,6 +24,7 @@ export interface RenderResult {
   mp4Path?: string;
   frameMotionScore: number;
   nonBlankScore: number;
+  runtimeError?: string;
   renderMs: number;
 }
 
@@ -78,12 +79,15 @@ export async function renderSceneWithPlaywright(opts: {
             Math.round(durationMs * 0.85),
           ];
 
+    let runtimeError: string | undefined;
     // Capture keyframes for critique & thumbnail preview
     for (let i = 0; i < kfTimes.length; i++) {
       const t = Math.max(0, Math.min(durationMs, kfTimes[i]));
-      await page.evaluate((ms) => {
+      const errMsg = await page.evaluate((ms) => {
         (window as unknown as { __renderAtTime: (m: number) => void }).__renderAtTime(ms);
+        return (window as unknown as { __renderError?: string | null }).__renderError || null;
       }, t);
+      if (errMsg && !runtimeError) runtimeError = errMsg;
       const kfPath = path.join(outDir, `keyframe_${i + 1}.png`);
       const buf = await page.screenshot({ path: kfPath, type: 'png' });
       keyframePaths.push(kfPath);
@@ -138,8 +142,9 @@ export async function renderSceneWithPlaywright(opts: {
     return {
       keyframePaths,
       mp4Path,
-      frameMotionScore,
-      nonBlankScore,
+      frameMotionScore: runtimeError ? 0 : frameMotionScore,
+      nonBlankScore: runtimeError ? 0 : nonBlankScore,
+      runtimeError,
       renderMs: Math.round(performance.now() - startPerf),
     };
   } finally {

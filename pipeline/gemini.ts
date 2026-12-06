@@ -16,7 +16,7 @@ export interface GeminiConfig {
 export function getGeminiConfig(): GeminiConfig {
   return {
     apiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    model: (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim(),
+    model: (process.env.GEMINI_MODEL || 'gemini-3.5-flash').trim(),
     rpmLimit: Math.max(1, Number(process.env.GEMINI_RPM_LIMIT || 10)),
   };
 }

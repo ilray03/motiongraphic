@@ -196,12 +196,19 @@ function wrapInHtmlDocument(drawBody: string): string {
 <canvas id="stage" width="1920" height="1080"></canvas>
 <script>${RUNTIME_JS}</script>
 <script>
-  const canvas = document.getElementById('stage');
-  const ctx = canvas.getContext('2d');
-  const w = 1920, h = 1080;
+  const __stage = document.getElementById('stage');
+  const __ctx = __stage.getContext('2d');
+  window.__renderError = null;
   window.__renderAtTime = function(tMs) {
-    ctx.clearRect(0, 0, w, h);
-    ${drawBody}
+    window.__renderError = null;
+    try {
+      __ctx.clearRect(0, 0, 1920, 1080);
+      (function(ctx, w, h, tMs, MotionLib) {
+        ${drawBody}
+      })(__ctx, 1920, 1080, tMs, window.MotionLib);
+    } catch (err) {
+      window.__renderError = err && err.message ? err.message : String(err);
+    }
   };
   window.__renderAtTime(0);
 </script>
@@ -214,25 +221,30 @@ export async function generateSceneForBlock(opts: {
   durationMs: number;
   words: WordTimestamp[];
   critiqueHints?: string[];
+  forceLocal?: boolean;
 }): Promise<GeneratedScene> {
-  const { prompt, durationMs, words, critiqueHints = [] } = opts;
+  const { prompt, durationMs, words, critiqueHints = [], forceLocal = false } = opts;
   const triggers = matchPromptTriggersToWords(prompt, words, durationMs);
   const libMatches = searchLibraryComponents(prompt, 5);
   const styleMemory = loadStyleMemory();
 
   // Attempt Gemini LLM generation if API key is configured in .env
-  if (hasGeminiKey()) {
+  if (!forceLocal && hasGeminiKey()) {
     try {
-      const sys = `Tu es un directeur artistique motion design. Génère UNIQUEMENT le corps JavaScript (sans balises markdown) d'une fonction qui dessine sur \`ctx\` (1920x1080) pour l'instant \`tMs\` (0 à ${durationMs}).
-Utilise d'abord les fonctions de \`MotionLib\` (${libMatches.map((c) => c.id).join(', ')}) :
-drawBackdrop, drawKineticWords, drawMountain, drawUnicornCat, drawWordCrash, drawDustyNLE, drawNewspaperCharacter, drawFireParticles, drawCursor, drawRobotLoupe, drawCablesCloud, drawChart, drawGlobe, drawGlitch.
+      const sys = `Tu es un directeur artistique motion design. Génère UNIQUEMENT le corps JavaScript (sans balises markdown) d'une fonction recevant (ctx, w, h, tMs, MotionLib) qui dessine sur ctx (1920x1080) pour l'instant tMs (0 à ${durationMs}).
+Règles strictes JS : ne redéclare JAMAIS w, h, ctx, tMs ou MotionLib (utilise wordItem dans les boucles, jamais w).
+Utilise d'abord les fonctions de MotionLib (${libMatches.map((c) => c.id).join(', ')}) :
+drawBackdrop, drawCrtScanlines, drawGlassShatter, drawKineticWords, drawMountain, drawUnicornCat, drawWordCrash, drawDustyNLE, drawNewspaperCharacter, drawFireParticles, drawCursor, drawRobotLoupe, drawCablesCloud, drawChart, drawGlobe, drawGlitch.
+Termine toujours par MotionLib.drawCrtScanlines(ctx, w, h).
 Préférences de style : ${styleMemory.preferences.join(' | ')}
 Timestamps mots : ${JSON.stringify(words.slice(0, 24))}
-${critiqueHints.length ? `Corrections demandées par la critique : ${critiqueHints.join('; ')}` : ''}
-Retourne du JS pur valide utilisant \`ctx\`, \`w\`, \`h\`, \`tMs\`, \`MotionLib\`.`;
+${critiqueHints.length ? `Corrections demandées : ${critiqueHints.join('; ')}` : ''}
+Retourne du JS pur valide sans balises.`;
 
       const jsBody = await callGemini([{ text: `${sys}\n\nDescription scène : "${prompt}"` }]);
       const cleaned = jsBody.replace(/^```(?:js|javascript)?\s*/i, '').replace(/```\s*$/, '').trim();
+      // Validate JS syntax before returning
+      new Function('ctx', 'w', 'h', 'tMs', 'MotionLib', cleaned);
       if (cleaned.includes('MotionLib') || cleaned.includes('ctx.')) {
         return {
           html: wrapInHtmlDocument(cleaned),

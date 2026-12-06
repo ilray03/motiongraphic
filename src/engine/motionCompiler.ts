@@ -429,7 +429,7 @@ export async function generateIdeaWithAi(
     }
 
     if (aiConfig.provider === 'gemini') {
-      const model = aiConfig.model || 'gemini-2.0-flash';
+      const model = aiConfig.model || 'gemini-3.5-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',

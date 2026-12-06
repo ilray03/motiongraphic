@@ -78,10 +78,14 @@ async function runBenchmark() {
 
       let hints: string[] = [];
       let bestScore: CritiqueScores | null = null;
+      let bestHtml = '';
       let bestComponents: string[] = [];
       let bestMp4: string | undefined;
       let totalRenderMs = 0;
       let attempts = 0;
+
+      const shouldEncodeMp4 =
+        encodeMp4Flag || ['b01', 'b13', 'b14', 'b15', 'b16', 'b30'].includes(item.id);
 
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         attempts = attempt;
@@ -90,23 +94,25 @@ async function runBenchmark() {
           durationMs: transcription.durationMs,
           words: transcription.words,
           critiqueHints: hints,
+          forceLocal: attempt === MAX_ATTEMPTS && hints.some((h) => h.startsWith('JS runtime error:')),
         });
 
         const caseOutDir = path.join(rendersDir, item.id);
-        // Encode real 1080p MP4 on the showcase cases (b13..b16, b30) or when --mp4 is passed
-        const shouldEncodeMp4 =
-          encodeMp4Flag || ['b01', 'b13', 'b14', 'b15', 'b16', 'b30'].includes(item.id);
-
         const render = await renderSceneWithPlaywright({
           html: scene.html,
           outDir: caseOutDir,
           durationMs: transcription.durationMs,
           audioWavPath: wavPath,
-          encodeMp4: shouldEncodeMp4 && attempt === 1 ? false : shouldEncodeMp4,
+          encodeMp4: false,
           sharedBrowser: browser,
         });
 
         totalRenderMs += render.renderMs;
+        if (render.runtimeError) {
+          hints = [...hints, `JS runtime error: ${render.runtimeError}. Fix variable names.`];
+          continue;
+        }
+
         const critique = await critiqueRenderedBlock({
           prompt: item.prompt,
           scene,
@@ -116,27 +122,29 @@ async function runBenchmark() {
 
         if (!bestScore || critique.average >= bestScore.average) {
           bestScore = critique;
+          bestHtml = scene.html;
           bestComponents = scene.componentsUsed;
-          bestMp4 = render.mp4Path;
         }
 
         if (critique.average >= THRESHOLD) {
-          // Ensure MP4 is rendered if this is a showcase case and attempt === 1 skipped it
-          if (shouldEncodeMp4 && !bestMp4) {
-            const finalRender = await renderSceneWithPlaywright({
-              html: scene.html,
-              outDir: caseOutDir,
-              durationMs: transcription.durationMs,
-              audioWavPath: wavPath,
-              encodeMp4: true,
-              sharedBrowser: browser,
-            });
-            bestMp4 = finalRender.mp4Path;
-          }
           break;
         }
 
         hints = [...hints, ...critique.fixes];
+      }
+
+      if (shouldEncodeMp4 && bestHtml) {
+        const caseOutDir = path.join(rendersDir, item.id);
+        const finalRender = await renderSceneWithPlaywright({
+          html: bestHtml,
+          outDir: caseOutDir,
+          durationMs: transcription.durationMs,
+          audioWavPath: wavPath,
+          encodeMp4: true,
+          sharedBrowser: browser,
+        });
+        bestMp4 = finalRender.mp4Path;
+        totalRenderMs += finalRender.renderMs;
       }
 
       if (bestScore) {

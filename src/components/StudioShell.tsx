@@ -512,7 +512,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                     className="input"
                     value={aiConfig.model}
                     onChange={(e) => onUpdateAiConfig({ ...aiConfig, model: e.target.value })}
-                    placeholder="llama3.2 / gpt-4o-mini / gemini-2.0-flash"
+                    placeholder="llama3.2 / gpt-4o-mini / gemini-3.5-flash"
                   />
                 </div>
                 {aiConfig.provider !== 'ollama' && (
