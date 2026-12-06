@@ -7,4 +7,5 @@ dist
 pipeline/.cache
 benchmark/audio
 benchmark/renders
+benchmark/review/_work_*
 output

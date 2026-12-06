@@ -33,12 +33,13 @@ import { FinishingStep } from './steps/FinishingStep';
 import { ExportStep } from './steps/ExportStep';
 import {
   buildSegmentsFromScriptAndWaveform,
+  generateSyntheticWaveform,
 } from '../engine/audioEngine';
-import { compileBlockProcedural, generateLocalMagicIdea } from '../engine/motionCompiler';
 import {
   fetchPipelineStatus,
   fetchStyleMemory,
   mutateStyleMemory,
+  runMagicPipelineViaApi,
   type PipelineStatus,
   type StyleMemorySnapshot,
 } from '../engine/pipelineClient';
@@ -106,29 +107,45 @@ export const StudioShell: React.FC<StudioShellProps> = ({
   };
 
   const syncScriptToSegments = () => {
+    const wordCount = project.script.trim() ? project.script.trim().split(/\s+/).length : 0;
+    const estDurationS =
+      project.media.durationS > 0
+        ? project.media.durationS
+        : Math.max(3, Math.round((wordCount / 140) * 60));
+    const wf =
+      project.media.waveform.length > 0
+        ? project.media.waveform
+        : generateSyntheticWaveform(96, wordCount + 3);
     const segments = buildSegmentsFromScriptAndWaveform(
       project.script,
-      project.media.durationS,
-      project.media.waveform,
+      estDurationS,
+      wf,
       true,
     );
-    onUpdateProject({ ...project, segments, updatedAt: new Date().toISOString() });
+    // Invalidate stale blocks whenever script/segments are rebuilt
+    onUpdateProject({
+      ...project,
+      media: { ...project.media, durationS: estDurationS, waveform: wf },
+      segments,
+      blocks: [],
+      pipelineWarnings: [],
+      updatedAt: new Date().toISOString(),
+    });
   };
 
-  const buildStoryboardFromCut = (segments: CutSegment[]) => {
+  const buildStoryboardFromCut = async (segments: CutSegment[]) => {
     const kept = segments.filter((s) => s.kept);
     const source = kept.length > 0 ? kept : segments;
     let cursor = 0;
 
-    const blocks: StoryboardBlock[] = source.map((seg, idx) => {
-      const dur = Math.max(1.0, seg.endS - seg.startS);
+    const draftBlocks: StoryboardBlock[] = source.map((seg, idx) => {
+      const dur = Math.max(1.2, seg.endS - seg.startS);
       const startS = Number(cursor.toFixed(2));
       const endS = Number((cursor + dur).toFixed(2));
       cursor = endS;
 
-      const existing = project.blocks[idx];
-      const idea = existing?.idea || generateLocalMagicIdea(seg.text, idx);
-      const blk: StoryboardBlock = {
+      const existing = project.blocks.find((b) => b.spokenText === seg.text);
+      return {
         id: `block-${idx + 1}`,
         order: idx,
         mode: existing?.mode || 'animated',
@@ -136,23 +153,47 @@ export const StudioShell: React.FC<StudioShellProps> = ({
         startS,
         endS,
         spokenText: seg.text,
-        idea,
+        idea: existing?.idea || seg.text,
         transition: existing?.transition || 'animated',
         assets: existing?.assets || [],
         revisions: existing?.revisions || [],
-        status: 'ready',
+        generatedDrawBody: existing?.generatedDrawBody,
+        generatedHtml: existing?.generatedHtml,
+        dsl: existing?.dsl,
+        cacheKey: existing?.cacheKey,
+        status: existing?.generatedDrawBody ? 'ready' : 'pending',
       };
-      blk.compiledScene = compileBlockProcedural(blk, activeStyle);
-      return blk;
     });
 
     onUpdateProject({
       ...project,
       segments,
-      blocks,
+      blocks: draftBlocks,
       activeStep: 'storyboard',
       updatedAt: new Date().toISOString(),
     });
+
+    const apiRes = await runMagicPipelineViaApi({
+      script: project.script,
+      segments: source,
+      style: activeStyle,
+      language: project.language === 'fr' || project.language === 'ar' ? project.language : 'en',
+      format: project.format,
+    });
+    if (apiRes && apiRes.blocks.length > 0) {
+      onUpdateProject({
+        ...project,
+        segments,
+        blocks: apiRes.blocks,
+        activeStep: 'storyboard',
+        pipelineWarnings: apiRes.warnings || [],
+        finishing:
+          apiRes.sfxEvents.length > 0
+            ? { ...project.finishing, sfxEvents: apiRes.sfxEvents }
+            : project.finishing,
+        updatedAt: new Date().toISOString(),
+      });
+    }
   };
 
   const handleAssetUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -266,6 +307,35 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       </header>
 
       <main className="studio-body">
+        {((project.pipelineWarnings && project.pipelineWarnings.length > 0) ||
+          project.blocks.some((b) => b.fallbackUsed)) && (
+          <div
+            role="alert"
+            style={{
+              maxWidth: 1120,
+              margin: '12px auto 0',
+              padding: '10px 14px',
+              borderRadius: 10,
+              background: 'rgba(249, 115, 22, 0.14)',
+              border: '1px solid rgba(249, 115, 22, 0.5)',
+              color: '#FDBA74',
+              fontSize: 13,
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <span>
+              <b>Fallback used:</b>{' '}
+              {(
+                project.pipelineWarnings?.[0] ||
+                project.blocks.find((b) => b.fallbackReason)?.fallbackReason ||
+                'LLM unavailable — deterministic script-driven DSL active'
+              )}
+            </span>
+          </div>
+        )}
         {view === 'styles' && (
           <div style={{ maxWidth: 960, width: '100%', margin: '28px auto', padding: '0 20px', display: 'grid', gap: 16 }}>
             <div>
@@ -310,7 +380,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                           blocks: project.blocks.map((b) => ({
                             ...b,
                             generatedDrawBody: undefined,
-                            compiledScene: compileBlockProcedural(b, st),
+                            status: 'pending' as const,
                           })),
                         });
                         setView('project');
@@ -538,7 +608,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             assets={assets}
             onUpdateSegments={(segments) => onUpdateProject({ ...project, segments })}
             onRedoAutoCut={syncScriptToSegments}
-            onBuildStoryboard={() => buildStoryboardFromCut(project.segments)}
+            onBuildStoryboard={() => void buildStoryboardFromCut(project.segments)}
           />
         )}
 
@@ -549,22 +619,22 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             assets={assets}
             aiConfig={aiConfig}
             onChangeStyle={(styleId) => {
-              const nextStyle = styles.find((s) => s.id === styleId) || styles[0];
               onUpdateProject({
                 ...project,
                 styleId,
                 blocks: project.blocks.map((b) => ({
                   ...b,
                   generatedDrawBody: undefined,
-                  compiledScene: compileBlockProcedural(b, nextStyle),
+                  status: 'pending' as const,
                 })),
               });
             }}
             onUpdateBlocks={(blocks) => onUpdateProject({ ...project, blocks })}
-            onApplyMagicResult={(blocks, sfxEvents?: SfxEvent[]) =>
+            onApplyMagicResult={(blocks, sfxEvents?: SfxEvent[], warnings?: string[]) =>
               onUpdateProject({
                 ...project,
                 blocks,
+                pipelineWarnings: warnings ?? [],
                 finishing:
                   sfxEvents && sfxEvents.length > 0
                     ? { ...project.finishing, sfxEvents }

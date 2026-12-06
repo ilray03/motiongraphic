@@ -17,7 +17,7 @@ import { updateComponentScores } from './libraryRegistry';
 import { recordTopSolution } from './styleMemory';
 import { inspectReferenceVideos } from './referenceComparator';
 import { mixMasterAudio } from './audioMixer';
-import { exportAllFlowPrompts, resolveFlowInboxMedia } from './flowInbox';
+import { exportAllFlowPrompts, loadFlowMediaDataUris, resolveFlowInboxMedia } from './flowInbox';
 import { evaluateQualityGates, type QualityGateResult } from './qualityGates';
 
 interface BenchmarkCase {
@@ -111,6 +111,9 @@ async function runBenchmark() {
 
       const caseOutDir = path.join(rendersDir, item.id);
       const flowMatch = resolveFlowInboxMedia(item.id, transcription.durationMs, caseOutDir);
+      const flowFrames = flowMatch
+        ? loadFlowMediaDataUris(flowMatch.preparedPath, flowMatch.framePaths)
+        : [];
 
       let hints: string[] = [];
       let bestScore: CritiqueScores | null = null;
@@ -141,8 +144,8 @@ async function runBenchmark() {
           forceLocal: forceLocal || attempt >= 2,
         });
 
-        const html = renderDslToHtml(dsl, transcription.words);
-        const drawBody = compileDslToDrawBody(dsl, transcription.words);
+        const html = renderDslToHtml(dsl, transcription.words, flowFrames);
+        const drawBody = compileDslToDrawBody(dsl, transcription.words, flowFrames);
         const componentsUsed = [...new Set(dsl.layers.map((l) => l.component))];
         const triggers = matchPromptTriggersToWords(
           item.prompt,
@@ -266,7 +269,7 @@ async function runBenchmark() {
         });
 
         console.log(
-          `[${item.id} L${item.level} ${lang} ${fmt}] score=${bestScore.average} gates=${qg.passed ? 'PASS' : 'FAIL'} rhm=${qg.eventsPerSecond}/s offset=${qg.wordHitOffsetMaxFrames}f${loudnessMetrics ? ` lufs=${loudnessMetrics.integratedLufs}` : ''} attempts=${attempts}`,
+          `[${item.id} L${item.level} ${lang} ${fmt}] score=${bestScore.average} (${bestScore.evaluator}) gates=${qg.passed ? 'PASS' : 'FAIL'} rhm=${qg.eventsPerSecond}/s offset=${qg.wordHitOffsetMaxFrames}f${loudnessMetrics ? ` lufs=${loudnessMetrics.integratedLufs}` : ''} attempts=${attempts}`,
         );
       }
     }

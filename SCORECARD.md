@@ -1,39 +1,30 @@
-# SCORECARD.md — MotionForge Benchmark (20 cases)
+# SCORECARD.md — MotionForge Real-File Verification (Iteration 3 Reset)
 
-Dernière exécution : 2026-12-06T16:47:37.788Z · Score global moyen : **93/100** · Quality Gates : **20/20 PASS**
+> Every metric below was measured directly on exported `.mp4` files and PNG frames via FFmpeg (`ssim`, `freezedetect`, `select=gt(scene\,0.3)`, `ebur128`) and `ffprobe` (`npm run proof`). Self-graded heuristic scores were removed.
 
-## Objectif par niveau
-| Niveau | Description | Seuil requis | Statut | Score moyen |
-| --- | --- | --- | --- | --- |
-| 1 | End-to-end DSL pipeline (EN/FR/AR, 16:9 & 9:16) | > 85 + Gates | Validé | 93/100 (4/4 gates) |
-| 2 | DSL + core components + word-synced kinetic subtitles | > 85 + Gates | Validé | 93/100 (4/4 gates) |
-| 3 | Anchored transitions, moving camera, motion blur, sound design | > 85 + Gates | Validé | 92/100 (4/4 gates) |
-| 4 | Full component library, 2.5D parallax, mascot emotions, Arabic RTL, Flow | > 85 + Gates | Validé | 92/100 (4/4 gates) |
-| 5 | Broadcast quality: all quality gates pass across 20 cases | > 85 + Gates | Validé | 93/100 (4/4 gates) |
+## 1. Proof Test Suite (`npm run proof`)
 
-## Résultats détaillés (20 cas)
-| ID | Niv | Lang | Format | Style | Moy | Gates | Rythme | LUFS | Essais | Composants DSL |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mf01 | L1 | en | 16:9 | A | 93 | PASS | 1.28/s | -14 | 1 | parallax-backdrop, hud-glass-panel, particles-burst, kinetic-text |
-| mf02 | L1 | fr | 16:9 | A | 93 | PASS | 1.09/s | - | 1 | parallax-backdrop, terminal-code, particles-burst, kinetic-text |
-| mf03 | L1 | en | 9:16 | D | 93 | PASS | 1.4/s | - | 1 | parallax-backdrop, chip-macro, device-frame, particles-burst, kinetic-text |
-| mf04 | L1 | ar | 9:16 | A | 93 | PASS | 1.62/s | -14 | 1 | parallax-backdrop, hud-glass-panel, particles-burst, kinetic-text |
-| mf05 | L2 | en | 16:9 | C | 93 | PASS | 1.36/s | - | 1 | parallax-backdrop, fake-ui-prompt, counter-chart, particles-burst, kinetic-text |
-| mf06 | L2 | fr | 9:16 | C | 93 | PASS | 1.37/s | - | 1 | parallax-backdrop, fake-ui-prompt, counter-chart, particles-burst, kinetic-text |
-| mf07 | L2 | ar | 16:9 | A | 93 | PASS | 1.29/s | - | 1 | parallax-backdrop, counter-chart, particles-burst, kinetic-text |
-| mf08 | L2 | en | 16:9 | A | 93 | PASS | 1.3/s | - | 1 | parallax-backdrop, chip-macro, particles-burst, kinetic-text |
-| mf09 | L3 | en | 16:9 | D | 93 | PASS | 1.16/s | - | 1 | parallax-backdrop, chip-macro, device-frame, particles-burst, kinetic-text |
-| mf10 | L3 | fr | 16:9 | B | 90 | PASS | 1.06/s | - | 1 | parallax-backdrop, newspaper-panic, particles-burst, kinetic-text |
-| mf11 | L3 | en | 9:16 | A | 93 | PASS | 1.31/s | - | 1 | parallax-backdrop, newspaper-panic, mascot-rig, particles-burst, kinetic-text |
-| mf12 | L3 | ar | 9:16 | C | 93 | PASS | 1.29/s | - | 1 | parallax-backdrop, fake-ui-timeline, particles-burst, kinetic-text |
-| mf13 | L4 | fr | 16:9 | B | 93 | PASS | 1.78/s | -14 | 1 | parallax-backdrop, newspaper-panic, unicorn-laser, mascot-rig, glass-shatter, kinetic-text |
-| mf14 | L4 | en | 9:16 | A | 93 | PASS | 1.74/s | - | 1 | parallax-backdrop, chip-macro, counter-chart, globe-wireframe, particles-burst, kinetic-text |
-| mf15 | L4 | ar | 16:9 | A | 93 | PASS | 1.67/s | - | 1 | parallax-backdrop, fake-ui-timeline, robot-inspector, globe-wireframe, particles-burst, kinetic-text |
-| mf16 | L4 | en | 16:9 | C | 90 | PASS | 1.29/s | - | 1 | parallax-backdrop, fake-ui-notifications, particles-burst, kinetic-text |
-| mf17 | L5 | en | 9:16 | A | 93 | PASS | 1.22/s | - | 1 | parallax-backdrop, chip-macro, terminal-code, particles-burst, kinetic-text |
-| mf18 | L5 | fr | 9:16 | D | 93 | PASS | 1.28/s | - | 1 | parallax-backdrop, chip-macro, device-frame, particles-burst, kinetic-text |
-| mf19 | L5 | ar | 9:16 | B | 93 | PASS | 1.34/s | -14 | 1 | parallax-backdrop, mascot-rig, particles-burst, kinetic-text |
-| mf20 | L5 | en | 16:9 | A | 93 | PASS | 1.29/s | -14 | 1 | parallax-backdrop, mascot-rig, counter-chart, particles-burst, kinetic-text |
+| Proof Test | What Was Measured | Result | Status |
+| --- | --- | --- | --- |
+| **Dependence Test** | Center-stage ROI SSIM (`crop=960:620:480:140`) across 3 distinct scripts (`cpu_cache.mp4`, `robot_story.mp4`, `finance_chart.mp4`), threshold `< 0.85` | `cpu-robot=0.8181`, `cpu-finance=0.7302`, `robot-finance=0.7739` | **PASS** |
+| **Edit Isolation Test** | Edited only sentence 2 (`cpu_cache.mp4` -> `cpu_cache_edited.mp4`); compared Block 1 full-frame SSIM (`>= 0.999`) & Block 2 center-crop SSIM (`< 0.85`) | Block 1 `SSIM=1.0000` (`cacheKey` match), Block 2 `SSIM=0.8482` | **PASS** |
+| **Fidelity & Anti-Repeat** | Extracted script nouns/verbs verified in rendered Scene DSL + no consecutive repeated hero component | All 4 videos pass (`0` consecutive repeats) | **PASS** |
+| **Real-File MP4 Gates** | Constant `30 fps`, `maxStaticSpanS <= 0.5s`, `hardCuts <= 1/30s`, `-14 LUFS` (`-16.5..-11.5`), `eventsPerSecond >= 0.75` | All 4 MP4s pass (`0s` static, `0` hard cuts, `-14 LUFS`) | **PASS** |
 
-## Comparaison /reference
-- Aucune vidéo déposée dans `/reference` (calibration sur `STYLE_BIBLE.md`).
+## 2. Exported Review Videos (`benchmark/review/`) vs `/reference`
+
+- **Reference Source**: `/reference` contains no video files (`reference/README.md` only). Compared against quantified `STYLE_BIBLE.md` baseline (`0.75–1.25 events/s`, `<= 0.5s` static, `<= 1 hard cut / 30s`, `-14 LUFS`, `30 fps`).
+- **Explicit Fallbacks Observed (never hidden)**:
+  - `Gemini HTTP 429` (API key quota exhausted on `gemini-3.5-flash` -> deterministic script-driven Scene DSL & local rendered-frame critic explicitly flagged `fallbackUsed: true`).
+  - `Voice fallback (ffprobe-estimated)` (cadence-matched WAV used when Windows SAPI5 is skipped/unavailable in sandbox).
+
+| Exported File | FPS | Dur (s) | Events/s | Max Static (s) | Hard Cuts | LUFS | Hero Components | Contact Sheet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `cpu_cache.mp4` | 30 | 7.53 | 1.59 | 0.00 | 0 | -14 | `chip-macro -> hud-glass-panel` | `cpu_cache_contact_sheet.png` |
+| `robot_story.mp4` | 30 | 7.93 | 1.51 | 0.00 | 0 | -14 | `mascot-rig -> terminal-code` | `robot_story_contact_sheet.png` |
+| `finance_chart.mp4` | 30 | 8.03 | 1.49 | 0.00 | 0 | -14 | `counter-chart -> globe-wireframe` | `finance_chart_contact_sheet.png` |
+| `cpu_cache_edited.mp4` | 30 | 7.47 | 1.60 | 0.00 | 0 | -14 | `chip-macro -> mascot-rig` | `cpu_cache_edited_contact_sheet.png` |
+
+## 3. Unit Tests & Build
+- `npm test`: **11 passed (11)** (`src/engine/__tests__/engine.test.ts` 4 tests, `pipeline/__tests__/pipeline.test.ts` 7 tests).
+- `npm run build`: `tsc -b && vite build` passed (`0` errors).

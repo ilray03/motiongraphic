@@ -73,6 +73,11 @@ export async function renderSceneWithPlaywright(opts: {
 
   try {
     await page.setContent(html, { waitUntil: 'domcontentloaded' });
+    await page
+      .waitForFunction(() => (window as unknown as { __flowReady?: boolean }).__flowReady !== false, {
+        timeout: 4000,
+      })
+      .catch(() => {});
 
     const kfTimes =
       keyframeTimesMs && keyframeTimesMs.length > 0
@@ -130,6 +135,10 @@ export async function renderSceneWithPlaywright(opts: {
         ffArgs.push('-i', audioWavPath, '-c:a', 'aac', '-shortest');
       }
       ffArgs.push(
+        '-r',
+        String(fps),
+        '-vsync',
+        'cfr',
         '-c:v',
         'libx264',
         '-pix_fmt',

@@ -12,6 +12,8 @@ export interface FlowInboxMatch {
   sourceFile: string;
   kind: 'video' | 'image';
   preparedPath: string;
+  framePaths?: string[];
+  fps?: number;
 }
 
 export function ensureFlowInbox(dir = path.resolve('flow_inbox')): string {
@@ -53,9 +55,11 @@ export function resolveFlowInboxMedia(
     return { blockId, sourceFile, kind: 'image', preparedPath: sourceFile };
   }
 
-  // Re-time video clip cleanly to targetDurationMs using FFmpeg setpts
+  // Re-time video clip cleanly to targetDurationMs using FFmpeg and extract deterministic frame sequence
   fs.mkdirSync(workDir, { recursive: true });
   const preparedPath = path.join(workDir, `${blockId}_flow_retimed.mp4`);
+  const framesDir = path.join(workDir, `${blockId}_flow_frames`);
+  const sampleFps = 10;
   try {
     const durS = Math.max(0.6, targetDurationMs / 1000).toFixed(2);
     execFileSync(
@@ -63,10 +67,43 @@ export function resolveFlowInboxMedia(
       ['-y', '-stream_loop', '-1', '-i', sourceFile, '-t', durS, '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', preparedPath],
       { stdio: 'pipe' },
     );
-    return { blockId, sourceFile, kind: 'video', preparedPath };
+    fs.mkdirSync(framesDir, { recursive: true });
+    execFileSync(
+      FFMPEG_EXE,
+      ['-y', '-i', preparedPath, '-vf', `fps=${sampleFps},scale=960:-2`, '-q:v', '4', path.join(framesDir, 'f_%04d.jpg')],
+      { stdio: 'pipe' },
+    );
+    const framePaths = fs
+      .readdirSync(framesDir)
+      .filter((f) => f.endsWith('.jpg'))
+      .sort()
+      .map((f) => path.join(framesDir, f));
+    return { blockId, sourceFile, kind: 'video', preparedPath, framePaths, fps: sampleFps };
   } catch {
     return { blockId, sourceFile, kind: 'video', preparedPath: sourceFile };
   }
+}
+
+/**
+ * Encodes an image or extracted Flow clip frames as data URIs for deterministic Canvas rendering.
+ */
+export function loadFlowMediaDataUris(
+  mediaPath: string,
+  framePaths?: string[],
+): string[] {
+  if (framePaths && framePaths.length > 0) {
+    return framePaths
+      .filter((p) => fs.existsSync(p))
+      .slice(0, 60)
+      .map((p) => `data:image/jpeg;base64,${fs.readFileSync(p).toString('base64')}`);
+  }
+  if (!mediaPath || !fs.existsSync(mediaPath)) return [];
+  const ext = path.extname(mediaPath).toLowerCase();
+  if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+    const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    return [`data:${mime};base64,${fs.readFileSync(mediaPath).toString('base64')}`];
+  }
+  return [];
 }
 
 export function exportAllFlowPrompts(

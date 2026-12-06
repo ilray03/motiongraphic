@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "benchmark": "tsx pipeline/runBenchmark.ts",
+    "proof": "tsx pipeline/runProofTests.ts",
     "pipeline": "tsx pipeline/cli.ts"
   },
   "dependencies": {

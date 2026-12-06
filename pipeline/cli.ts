@@ -16,8 +16,9 @@ import { matchPromptTriggersToWords } from './sceneGenerator';
 import { findLocalBrowserExecutable, renderSceneWithPlaywright, type RenderResult } from './renderer';
 import { critiqueRenderedBlock } from './critic';
 import { mixMasterAudio } from './audioMixer';
-import { exportAllFlowPrompts, resolveFlowInboxMedia } from './flowInbox';
+import { exportAllFlowPrompts, loadFlowMediaDataUris, resolveFlowInboxMedia } from './flowInbox';
 import { evaluateQualityGates } from './qualityGates';
+import { generateImageAsset } from './gemini';
 
 const FFMPEG_EXE = fs.existsSync('C:/ffmpeg/bin/ffmpeg.exe')
   ? 'C:/ffmpeg/bin/ffmpeg.exe'
@@ -78,6 +79,14 @@ async function main() {
       wordsByBlock.push(localWords);
       const durMs = Math.max(1500, blk.endMs - blk.startMs);
       const flowMedia = resolveFlowInboxMedia(blk.id, durMs, blkDir);
+      const optionalGeminiImg =
+        !flowMedia
+          ? await generateImageAsset(blk.spokenText, path.join(blkDir, 'gemini_bg.png'))
+          : null;
+      const mediaPath = flowMedia?.preparedPath || optionalGeminiImg || undefined;
+      const flowFrames = mediaPath
+        ? loadFlowMediaDataUris(mediaPath, flowMedia?.framePaths)
+        : [];
 
       let hints: string[] = [];
       let bestDsl: SceneDsl | null = null;
@@ -96,10 +105,10 @@ async function main() {
           format,
           visualLanguage,
           prevExitAnchor: prevAnchor,
-          flowMediaPath: flowMedia?.preparedPath,
+          flowMediaPath: mediaPath,
         });
-        const html = renderDslToHtml(dsl, localWords);
-        const drawBody = compileDslToDrawBody(dsl, localWords);
+        const html = renderDslToHtml(dsl, localWords, flowFrames);
+        const drawBody = compileDslToDrawBody(dsl, localWords, flowFrames);
         const kfRender = await renderSceneWithPlaywright({
           html,
           outDir: blkDir,

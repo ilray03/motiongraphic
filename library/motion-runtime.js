@@ -749,11 +749,16 @@ window.MotionLib = (function () {
   function drawGlobe(ctx, w, h, tMs, opts) {
     opts = opts || {};
     var cx = opts.cx || w * 0.5;
-    var cy = opts.cy || h * 0.48;
-    var r = opts.radius || 210;
+    var cy = opts.cy || h * 0.44;
+    var r = opts.radius || Math.min(w, h) * 0.24;
     ctx.save();
-    ctx.strokeStyle = '#7FA0E0';
-    ctx.lineWidth = 2.5;
+    var gGlow = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.45);
+    gGlow.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+    gGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = gGlow;
+    ctx.fillRect(cx - r * 1.5, cy - r * 1.5, r * 3, r * 3);
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -831,16 +836,48 @@ window.MotionLib = (function () {
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
     } else if (lang === 'A') {
-      // HUD telemetry horizon line + pulsing accent glow
+      // Style A: Volumetric light rays, floating HUD particles, subtle corner reticle, and vignette
       ctx.save();
-      var pulse = 0.4 + 0.3 * Math.sin(tMs * 0.004);
-      ctx.strokeStyle = accent;
-      ctx.globalAlpha = 0.25 * pulse;
-      ctx.lineWidth = 2;
+      var pulse = 0.55 + 0.35 * Math.sin(tMs * 0.004);
+      var ray = ctx.createLinearGradient(0, 0, w * 0.55, h * 0.85);
+      ray.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+      ray.addColorStop(1, 'transparent');
+      ctx.fillStyle = ray;
       ctx.beginPath();
-      ctx.moveTo(w * 0.08, h * 0.14);
-      ctx.lineTo(w * 0.92, h * 0.14);
-      ctx.stroke();
+      ctx.moveTo(w * 0.1, 0);
+      ctx.lineTo(w * 0.42, 0);
+      ctx.lineTo(w * 0.82, h);
+      ctx.lineTo(w * 0.25, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Corner HUD brackets (inside safe margins)
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.28 * pulse;
+      ctx.lineWidth = 2;
+      var mX = w * 0.065;
+      var mY = h * 0.085;
+      var bLen = Math.min(w, h) * 0.032;
+      [
+        [mX, mY, 1, 1],
+        [w - mX, mY, -1, 1],
+        [mX, h - mY, 1, -1],
+        [w - mX, h - mY, -1, -1],
+      ].forEach(function (pt) {
+        ctx.beginPath();
+        ctx.moveTo(pt[0] + pt[2] * bLen, pt[1]);
+        ctx.lineTo(pt[0], pt[1]);
+        ctx.lineTo(pt[0], pt[1] + pt[3] * bLen);
+        ctx.stroke();
+      });
+
+      // Radial depth vignette
+      var vigA = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vigA.addColorStop(0, 'transparent');
+      vigA.addColorStop(1, 'rgba(2, 6, 20, 0.52)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = vigA;
+      ctx.fillRect(0, 0, w, h);
       ctx.restore();
     }
   }
@@ -910,7 +947,7 @@ window.MotionLib = (function () {
 
     ctx.save();
     ctx.translate(cx + shakeX, cy);
-    ctx.scale(unit, unit);
+    ctx.scale(unit * 1.38, unit * 1.38);
 
     // Outer glow aura
     var aura = ctx.createRadialGradient(0, 0, 30, 0, 0, 240);
@@ -990,6 +1027,19 @@ window.MotionLib = (function () {
       ctx.lineTo(24, 34);
     }
     ctx.stroke();
+    if (opts.label) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = rim;
+      ctx.lineWidth = 2;
+      roundRect(ctx, -100, 124, 200, 38, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 18px Geist Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(opts.label).slice(0, 16), 0, 143);
+    }
     ctx.restore();
   }
 
@@ -1004,26 +1054,26 @@ window.MotionLib = (function () {
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.scale(unit * (0.9 + 0.1 * enter), unit * (0.9 + 0.1 * enter));
+    ctx.scale(unit * 1.32 * (0.9 + 0.1 * enter), unit * 1.32 * (0.9 + 0.1 * enter));
 
     // Copper traces radiating out
     for (var i = 0; i < 8; i++) {
       var offset = (i - 3.5) * 44;
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(-165, offset);
-      ctx.lineTo(-340, offset);
+      ctx.lineTo(-420, offset);
       ctx.moveTo(165, offset);
-      ctx.lineTo(340, offset);
+      ctx.lineTo(420, offset);
       ctx.stroke();
 
       // Animated data pulse along trace
       var pulseP = ((tMs * 0.0014 + i * 0.19) % 1);
       ctx.fillStyle = pulseColor;
       ctx.beginPath();
-      ctx.arc(-165 - pulseP * 175, offset, 6, 0, Math.PI * 2);
-      ctx.arc(165 + pulseP * 175, offset, 6, 0, Math.PI * 2);
+      ctx.arc(-165 - pulseP * 255, offset, 7, 0, Math.PI * 2);
+      ctx.arc(165 + pulseP * 255, offset, 7, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1047,7 +1097,12 @@ window.MotionLib = (function () {
     ctx.font = '800 34px Geist Mono, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(opts.label || 'CORE_AI'), 0, 0);
+    ctx.fillText(String(opts.label || 'CORE_AI'), 0, opts.sublabel ? -14 : 0);
+    if (opts.sublabel) {
+      ctx.fillStyle = pulseColor;
+      ctx.font = '600 18px Geist Mono, monospace';
+      ctx.fillText(String(opts.sublabel).slice(0, 20), 0, 24);
+    }
     ctx.restore();
   }
 
@@ -1077,10 +1132,11 @@ window.MotionLib = (function () {
       ctx.fill();
     });
 
+    var cmdLine = String(opts.commandLine || ('$ run --focus ' + keyword));
     var lines = [
-      '$ pipeline init --dsl motionforge.dsl/1',
-      '> aligning voice timestamps [OK]',
-      '> highlighting keyword: ' + keyword.toUpperCase(),
+      cmdLine.slice(0, 38),
+      '> keyword: ' + keyword.toUpperCase(),
+      '> status: [VERIFIED]',
     ];
     var typedChars = Math.floor((tMs / 1000) * 34);
     ctx.font = '600 ' + Math.round(24 * unit) + 'px Geist Mono, Consolas, monospace';
@@ -1094,15 +1150,15 @@ window.MotionLib = (function () {
       consumed += line.length;
       var visible = line.slice(0, sliceLen);
       var ly = y + (78 + li * 62) * unit;
-      if (li === 2 && visible.indexOf(keyword.toUpperCase()) >= 0) {
-        var prefix = '> highlighting keyword: ';
+      if (li === 1 && visible.indexOf(keyword.toUpperCase()) >= 0) {
+        var prefix = '> keyword: ';
         ctx.fillStyle = '#CBD5E1';
         ctx.fillText(prefix, x + 32 * unit, ly);
         var pxW = ctx.measureText(prefix).width;
         ctx.fillStyle = accent;
         ctx.fillText(keyword.toUpperCase(), x + 32 * unit + pxW, ly);
       } else {
-        ctx.fillStyle = li === 1 ? '#38BDF8' : '#E2E8F0';
+        ctx.fillStyle = li === 2 ? '#38BDF8' : '#E2E8F0';
         ctx.fillText(visible, x + 32 * unit, ly);
       }
     }
@@ -1284,7 +1340,12 @@ window.MotionLib = (function () {
     ctx.fillStyle = opts.accent || '#FACC15';
     ctx.font = '800 ' + Math.round(74 * unit) + 'px Geist, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('+' + countVal + '%', w * 0.5, h * 0.22);
+    ctx.fillText('+' + countVal + '%', w * 0.5, h * 0.2);
+    if (opts.label || opts.caption) {
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '700 ' + Math.round(26 * unit) + 'px Geist Mono, monospace';
+      ctx.fillText(String(opts.caption || opts.label).slice(0, 34), w * 0.5, h * 0.255);
+    }
     ctx.restore();
   }
 
@@ -1349,8 +1410,13 @@ window.MotionLib = (function () {
       var pop = active ? 1.1 : 1.0;
       ctx.scale(pop, pop);
       ctx.textAlign = 'center';
-      ctx.fillStyle = active ? accent : isHit ? '#38BDF8' : (globalIdx < activeIdx ? 'rgba(248,250,252,0.55)' : fg);
+      // Style Bible: ONE yellow keyword highlighted per phrase + active word indicator
+      ctx.fillStyle = isHit ? '#FACC15' : active ? '#38BDF8' : (globalIdx < activeIdx ? 'rgba(248,250,252,0.58)' : fg);
       ctx.fillText(item.word, 0, 0);
+      if (active) {
+        ctx.fillStyle = isHit ? '#FACC15' : '#38BDF8';
+        ctx.fillRect(-wordW * 0.42, 26 * unit, wordW * 0.84, 4 * unit);
+      }
       ctx.restore();
 
       cursor += isRtl ? -(wordW + gap) : (wordW + gap);

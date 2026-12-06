@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import {
-  compileBlockProcedural,
-  extractAssetMentions,
-  extractQuotedTriggers,
-  generateLocalMagicIdea,
-} from '../motionCompiler';
+import { extractAssetMentions, extractQuotedTriggers } from '../scriptHelpers';
 import { buildSegmentsFromScriptAndWaveform, generateSyntheticWaveform } from '../audioEngine';
 import { exportPremiereXml, exportStoryboardJson, getResolutionDimensions } from '../exportEngine';
-import { createDemoProject, STYLE_PRESETS } from '../../data/presets';
+import { createEmptyProject, STYLE_PRESETS } from '../../data/presets';
 
-describe('motion studio compiler & exporters', () => {
-  it('extracts quoted trigger phrases and @asset mentions', () => {
+describe('MotionForge studio helpers & exporters', () => {
+  it('starts every new project completely empty with Visual Language A', () => {
+    const project = createEmptyProject();
+    expect(project.script).toBe('');
+    expect(project.blocks).toHaveLength(0);
+    expect(project.segments).toHaveLength(0);
+    expect(project.media.durationS).toBe(0);
+    expect(STYLE_PRESETS).toHaveLength(1);
+    expect(STYLE_PRESETS[0].id).toBe('lang-a-neon-hud');
+  });
+
+  it('extracts quoted trigger phrases and @asset mentions with exact word timing', () => {
     const idea =
-      'A cursor drops a flame on @brand_logo and on "absolutely" the word crashes into the mountain.';
+      'A cursor drops a flame on @brand_logo and on "absolutely" the word crashes.';
     const triggers = extractQuotedTriggers(
       idea,
       'This makes your edit look absolutely perfect.',
@@ -36,20 +41,6 @@ describe('motion studio compiler & exporters', () => {
     expect(exact).toEqual([{ phrase: 'perfect', frac: 0.675 }]);
   });
 
-  it('compiles a prompt and revisions into a procedural SceneGraph', () => {
-    const project = createDemoProject();
-    const block = project.blocks[3];
-    const scene = compileBlockProcedural(block, STYLE_PRESETS[0]);
-    expect(scene.layers.length).toBeGreaterThanOrEqual(4);
-    expect(scene.layers.some((l) => l.kind === 'character')).toBe(true);
-    expect(scene.layers.some((l) => l.kind === 'badge')).toBe(true);
-  });
-
-  it('generates Magic storyboard prompts locally without an API key', () => {
-    const idea = generateLocalMagicIdea('Revenue grew 300 percent this year.', 1);
-    expect(idea.toLowerCase()).toContain('chart');
-  });
-
   it('splits script and waveform into CutSegments', () => {
     const wf = generateSyntheticWaveform(96);
     const segments = buildSegmentsFromScriptAndWaveform(
@@ -63,11 +54,28 @@ describe('motion studio compiler & exporters', () => {
     expect(segments[1].endS).toBeCloseTo(10, 1);
   });
 
-  it('exports valid motion.storyboard/1 JSON and Premiere xmeml XML', () => {
-    const project = createDemoProject();
+  it('exports valid motion.storyboard/1 JSON and Premiere xmeml XML from user blocks', () => {
+    const project = createEmptyProject();
+    project.title = 'Custom Script Test';
+    project.blocks = [
+      {
+        id: 'b1',
+        order: 0,
+        mode: 'animated',
+        segmentIds: ['seg-1'],
+        startS: 0,
+        endS: 3.5,
+        spokenText: 'CPU cache speeds up memory access.',
+        idea: 'Macro CPU chip with L1 cache traces.',
+        transition: 'animated',
+        assets: [],
+        revisions: [],
+        status: 'ready',
+      },
+    ];
     const json = exportStoryboardJson(project);
     expect(json.format).toBe('motion.storyboard/1');
-    expect(json.blocks.length).toBe(project.blocks.length);
+    expect(json.blocks).toHaveLength(1);
 
     const xml = exportPremiereXml(project);
     expect(xml).toContain('<xmeml version="4">');

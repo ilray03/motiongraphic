@@ -46,6 +46,7 @@ class RateQueue {
 }
 
 const rateQueue = new RateQueue();
+let quotaExhausted = false;
 
 function readCache(key: string): string | null {
   try {
@@ -80,6 +81,9 @@ export async function callGemini(
   if (!cfg.apiKey) {
     throw new Error('GEMINI_API_KEY missing in .env');
   }
+  if (quotaExhausted) {
+    throw new Error('Gemini quota exhausted for current session');
+  }
 
   const hash = crypto
     .createHash('sha256')
@@ -112,6 +116,12 @@ export async function callGemini(
           body: JSON.stringify(payload),
         });
         if (res.status === 429 || res.status >= 500) {
+          const txt = await res.text().catch(() => '');
+          lastErr = new Error(`Gemini HTTP ${res.status}: ${txt.slice(0, 200)}`);
+          if (res.status === 429 && /exceeded your current quota|limit:\s*0/i.test(txt)) {
+            quotaExhausted = true;
+            throw lastErr;
+          }
           const delay = Math.pow(2, attempt + 1) * 1500;
           await new Promise((r) => setTimeout(r, delay));
           continue;
@@ -129,9 +139,58 @@ export async function callGemini(
         return out;
       } catch (err) {
         lastErr = err instanceof Error ? err : new Error(String(err));
-        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+        const isOffline = /fetch failed|ENOTFOUND|ECONNREFUSED|EAI_AGAIN/i.test(lastErr.message);
+        if (isOffline && attempt >= 1) break;
+        await new Promise((r) => setTimeout(r, isOffline ? 300 : 1200 * (attempt + 1)));
       }
     }
     throw lastErr || new Error('Gemini request failed');
+  });
+}
+
+/**
+ * Optional pluggable Gemini image generator (provider (a) in Architecture).
+ * Enforces "no speech, no subtitles, no text" and strips non-ASCII characters (e.g. Arabic)
+ * so AI-generated raster images never contain broken text.
+ */
+export async function generateImageAsset(
+  visualPrompt: string,
+  outPngPath: string,
+): Promise<string | null> {
+  const cfg = getGeminiConfig();
+  if (!cfg.apiKey || process.env.ENABLE_GEMINI_IMAGES !== '1') return null;
+
+  const cleanAscii =
+    visualPrompt.replace(/[^\x20-\x7E]/g, '').trim() || 'High-tech dark studio motion background';
+  const safePrompt = `${cleanAscii}. Cinematic lighting, clean vector/3D composition. Strict rule: no speech, no subtitles, no text, no letters, no watermarks.`;
+  const imageModel = (process.env.GEMINI_IMAGE_MODEL || 'gemini-2.0-flash-exp-image-generation').trim();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    imageModel,
+  )}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+
+  return rateQueue.enqueue(cfg.rpmLimit, async () => {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: safePrompt }] }],
+          generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
+        }),
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ inlineData?: { mimeType: string; data: string } }> };
+        }>;
+      };
+      const imgPart = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (!imgPart?.inlineData?.data) return null;
+      fs.mkdirSync(path.dirname(outPngPath), { recursive: true });
+      fs.writeFileSync(outPngPath, Buffer.from(imgPart.inlineData.data, 'base64'));
+      return outPngPath;
+    } catch {
+      return null;
+    }
   });
 }

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { callGemini, hasGeminiKey } from './gemini';
 import { loadStyleMemory, findRelevantSolutions } from './styleMemory';
 import type { WordTimestamp } from './transcriber';
@@ -280,15 +281,6 @@ export function validateSceneDsl(candidate: unknown): { valid: boolean; errors: 
   return { valid: errors.length === 0, errors };
 }
 
-function detectVisualLanguage(prompt: string, fallback: VisualLanguage = 'A'): VisualLanguage {
-  const lower = prompt.toLowerCase();
-  if (/prompt|ui|timeline|notif|dashboard|terminal|interface|figma|after effects/.test(lower)) return 'C';
-  if (/phone|console|game|anime|pixel|device|monitor|pop|badge/.test(lower)) return 'D';
-  if (/cinematic|film|gold|vignette|story|dramatic|journal|newspaper/.test(lower)) return 'B';
-  if (/cpu|ram|chip|hud|server|cloud|network|code|robot|security|hack|ai/.test(lower)) return 'A';
-  return fallback;
-}
-
 function pickTransition(prompt: string, idx: number, prevAnchor?: SceneAnchor): TransitionType {
   const lower = prompt.toLowerCase();
   if (/pull back|zoom out|dézoom|legacy|after effects|inside/.test(lower)) return 'pull-back-reveal';
@@ -312,8 +304,68 @@ function resolveHitWordMs(
   return hit ? hit.startMs : fallbackMs;
 }
 
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'where', 'how', 'what',
+  'your', 'you', 'are', 'was', 'were', 'has', 'have', 'had', 'can', 'will', 'just', 'only',
+  'about', 'then', 'than', 'every', 'each', 'one', 'two', 'three', 'more', 'most', 'make',
+  'les', 'des', 'une', 'pour', 'avec', 'dans', 'sur', 'par', 'qui', 'que', 'est', 'sont',
+  'nous', 'vous', 'mais', 'plus', 'tout', 'tous', 'cette', 'comme',
+  'في', 'من', 'على', 'إلى', 'عن', 'مع', 'هذا', 'هذه', 'التي', 'الذي', 'أو', 'كل', 'بدون',
+]);
+
+/**
+ * Computes a deterministic cache key incorporating exact text, style, language, format, duration, and revisions.
+ */
+export function computeBlockCacheKey(input: {
+  spokenText: string;
+  prompt: string;
+  visualLanguage: VisualLanguage;
+  language: TargetLanguage;
+  format: VideoFormat;
+  durationMs: number;
+  revisions?: Array<{ atS: number; text: string }>;
+}): string {
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify(input))
+    .digest('hex')
+    .slice(0, 24);
+}
+
+/**
+ * Extracts concrete subject keywords (nouns/verbs) from block text for visual binding & fidelity checks.
+ */
+export function extractScriptKeywords(text: string, maxCount = 5): string[] {
+  const tokens = text
+    .split(/[\s,.;:!?()[\]"'«»“”/]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3 && !STOP_WORDS.has(t.toLowerCase()));
+  return [...new Set(tokens)].slice(0, maxCount);
+}
+
+const HERO_COMPONENTS = new Set<DslComponentId>([
+  'chip-macro',
+  'terminal-code',
+  'fake-ui-prompt',
+  'fake-ui-timeline',
+  'fake-ui-notifications',
+  'device-frame',
+  'newspaper-panic',
+  'unicorn-laser',
+  'mascot-rig',
+  'robot-inspector',
+  'counter-chart',
+  'globe-wireframe',
+  'hud-glass-panel',
+]);
+
+export function getHeroComponent(dsl: SceneDsl): DslComponentId | undefined {
+  return dsl.layers.find((l) => HERO_COMPONENTS.has(l.component))?.component;
+}
+
 /**
  * Deterministic, schema-valid Scene DSL builder driven by STYLE_BIBLE.md rules.
+ * Enforces script-dependent keyword binding and never repeats the previous block's hero component.
  */
 export function buildDeterministicSceneDsl(opts: {
   blockId: string;
@@ -326,6 +378,7 @@ export function buildDeterministicSceneDsl(opts: {
   format?: VideoFormat;
   visualLanguage?: VisualLanguage;
   prevExitAnchor?: SceneAnchor;
+  previousHeroComponent?: DslComponentId;
   revisions?: Array<{ atS: number; text: string }>;
   flowMediaPath?: string;
 }): SceneDsl {
@@ -339,15 +392,17 @@ export function buildDeterministicSceneDsl(opts: {
     language = 'en',
     format = '16:9',
     prevExitAnchor,
+    previousHeroComponent,
     revisions = [],
     flowMediaPath,
   } = opts;
 
   const combined = `${prompt} ${revisions.map((r) => r.text).join(' ')}`;
   const lower = combined.toLowerCase();
-  const visualLanguage = opts.visualLanguage || detectVisualLanguage(combined, 'A');
+  const visualLanguage = opts.visualLanguage || 'A';
   const pal = VISUAL_LANGUAGE_PALETTES[visualLanguage];
   const transition = pickTransition(combined, order, prevExitAnchor);
+  const subjectKeywords = extractScriptKeywords(`${spokenText} ${prompt}`, 5);
 
   // Extract quoted hitWords or pick salient content words
   const quoted: string[] = [];
@@ -359,10 +414,7 @@ export function buildDeterministicSceneDsl(opts: {
   const hitWords =
     quoted.length > 0
       ? quoted.slice(0, 3)
-      : words
-          .map((w) => w.word.replace(/[^\p{L}\p{N}-]/gu, ''))
-          .filter((w) => w.length >= 4)
-          .slice(0, 2);
+      : subjectKeywords.slice(0, 2);
   if (hitWords.length === 0) hitWords.push(words[0]?.word || 'Focus');
 
   const hit1Ms = resolveHitWordMs(hitWords[0], words, Math.round(durationMs * 0.35));
@@ -373,11 +425,11 @@ export function buildDeterministicSceneDsl(opts: {
     : { kind: 'card', x: 0.5, y: 0.46, color: pal.accent, label: hitWords[0] };
 
   const exitAnchor: SceneAnchor = {
-    kind: /chip|cpu|ram/.test(lower)
+    kind: /\b(chip|cpu|ram|cache)\b/i.test(lower)
       ? 'chip'
-      : /phone|device|console|monitor/.test(lower)
+      : /\b(phone|device|console|monitor)\b/i.test(lower)
         ? 'screen'
-        : /robot|mascot|journal|newspaper/.test(lower)
+        : /\b(robot|mascot|journal|newspaper)\b/i.test(lower)
           ? 'mascot'
           : 'card',
     x: 0.5,
@@ -408,8 +460,12 @@ export function buildDeterministicSceneDsl(opts: {
     });
   }
 
-  // Visual component matching (supports EN, FR, AR triggers)
-  if (/chip|cpu|ram|circuit|trace|hardware|معالج|رقاقة/.test(lower)) {
+  // Score candidate hero components against the actual block text & disallow repeating previousHeroComponent
+  const canUse = (comp: DslComponentId) => comp !== previousHeroComponent;
+  let pickedHero: DslComponentId | null = null;
+
+  if (/\b(chip|cpu|ram|cache|memory|circuit|trace|hardware|silicon|processor)\b|معالج|رقاقة/.test(lower) && canUse('chip-macro')) {
+    pickedHero = 'chip-macro';
     layers.push({
       id: `${blockId}-chip`,
       component: 'chip-macro',
@@ -418,58 +474,48 @@ export function buildDeterministicSceneDsl(opts: {
       zDepth: 1.2,
       triggerWord: hitWords[0],
       triggerMs: hit1Ms,
-      params: { accent: pal.accent, pulseColor: pal.secondary, label: 'CORE_AI' },
+      params: {
+        accent: pal.accent,
+        pulseColor: pal.secondary,
+        label: (subjectKeywords[0] || 'CORE').toUpperCase().slice(0, 12),
+        sublabel: subjectKeywords.slice(1, 3).join(' · ').toUpperCase(),
+      },
     });
-  }
-
-  if (/terminal|code|script|command|json|كود|برمجة/.test(lower)) {
+  } else if (/\b(terminal|code|script|command|json|compile|cli|function|bug)\b|كود|برمجة/.test(lower) && canUse('terminal-code')) {
+    pickedHero = 'terminal-code';
     layers.push({
       id: `${blockId}-term`,
       component: 'terminal-code',
-      startMs: 160,
-      endMs: durationMs,
-      zDepth: 1.5,
-      triggerWord: hitWords[0],
-      triggerMs: hit1Ms,
-      params: { keyword: hitWords[0], accent: pal.secondary },
-    });
-  }
-
-  if (/prompt|ui|interface|timeline|notif|progress|واجهة/.test(lower)) {
-    layers.push({
-      id: `${blockId}-ui`,
-      component: /timeline/.test(lower)
-        ? 'fake-ui-timeline'
-        : /notif/.test(lower)
-          ? 'fake-ui-notifications'
-          : 'fake-ui-prompt',
-      startMs: 120,
-      endMs: durationMs,
-      zDepth: 1.7,
-      triggerWord: hitWords[0],
-      triggerMs: hit1Ms,
-      params: { accent: pal.accent, keyword: hitWords[0], tiltDeg: -7 },
-    });
-  }
-
-  if (/phone|console|monitor|device|after effects|legacy|هاتف|شاشة/.test(lower)) {
-    layers.push({
-      id: `${blockId}-device`,
-      component: 'device-frame',
-      startMs: 80,
+      startMs: 140,
       endMs: durationMs,
       zDepth: 1.5,
       triggerWord: hitWords[0],
       triggerMs: hit1Ms,
       params: {
-        device: /console/.test(lower) ? 'console' : /monitor|after effects/.test(lower) ? 'monitor' : 'phone',
-        outlineColor: pal.accent,
-        label: hitWords[0],
+        keyword: hitWords[0],
+        accent: pal.secondary,
+        commandLine: `$ ${subjectKeywords.slice(0, 3).join(' --') || 'run'}`,
       },
     });
-  }
-
-  if (/journal|newspaper|flamme|flame|fire|panic|panique/.test(lower)) {
+  } else if (/\b(chart|graph|bar|bars|percent|finance|revenue|profit|retention|metric|growth|statistics|budget|stock)\b|%|\$|أرقام|نسبة|ثلاثمئة/.test(lower) && canUse('counter-chart')) {
+    pickedHero = 'counter-chart';
+    layers.push({
+      id: `${blockId}-chart`,
+      component: 'counter-chart',
+      startMs: 140,
+      endMs: durationMs,
+      zDepth: 1.6,
+      triggerWord: hitWords[0],
+      triggerMs: hit1Ms,
+      params: {
+        accent: pal.secondary,
+        values: [0.28, 0.45, 0.41, 0.68, 0.86, 1.0],
+        label: hitWords[0].toUpperCase(),
+        caption: subjectKeywords.slice(0, 3).join(' · '),
+      },
+    });
+  } else if (/\b(journal|newspaper|flamme|feu)\b/.test(lower) && canUse('newspaper-panic')) {
+    pickedHero = 'newspaper-panic';
     layers.push({
       id: `${blockId}-news`,
       component: 'newspaper-panic',
@@ -483,9 +529,8 @@ export function buildDeterministicSceneDsl(opts: {
         hasMustache: /mustache|moustache/.test(lower),
       },
     });
-  }
-
-  if (/licorne|unicorn|laser|montagne|mountain/.test(lower)) {
+  } else if (/\b(licorne|unicorn|laser|montagne|mountain)\b/.test(lower) && canUse('unicorn-laser')) {
+    pickedHero = 'unicorn-laser';
     layers.push({
       id: `${blockId}-uni`,
       component: 'unicorn-laser',
@@ -496,20 +541,19 @@ export function buildDeterministicSceneDsl(opts: {
       triggerMs: hit1Ms,
       params: { crackAtMs: hit1Ms, destroyAtMs: hit2Ms, word1: hitWords[0], word2: hitWords[1] || hitWords[0] },
     });
-  }
-
-  if (/mascot|happy|sad|angry|robot|agent|ai|ذكاء|روبوت/.test(lower)) {
-    const emotion = /panic|fear|error|bad|danger|خطر/.test(lower)
+  } else if (/\b(mascot|robot|agent|ai|happy|sad|angry|panic|fear|story|hero|bot)\b|ذكاء|روبوت/.test(lower) && canUse('mascot-rig')) {
+    pickedHero = /\b(loupe|inspect)\b/i.test(lower) && canUse('robot-inspector') ? 'robot-inspector' : 'mascot-rig';
+    const emotion = /\b(panic|fear|error|bad|danger|fail|fails|crash)\b|خطر/.test(lower)
       ? 'panic'
-      : /win|success|happy|great|نجاح/.test(lower)
+      : /\b(win|success|happy|great|pass)\b|نجاح/.test(lower)
         ? 'happy'
-        : /proud|cool|surpass/.test(lower)
+        : /\b(proud|cool|surpass)\b/.test(lower)
           ? 'proud'
           : 'curious';
     layers.push({
       id: `${blockId}-mascot`,
-      component: /loupe|inspect/.test(lower) ? 'robot-inspector' : 'mascot-rig',
-      startMs: 180,
+      component: pickedHero,
+      startMs: 160,
       endMs: durationMs,
       zDepth: 2.0,
       triggerWord: hitWords[0],
@@ -518,25 +562,12 @@ export function buildDeterministicSceneDsl(opts: {
         emotion,
         accent: pal.accent,
         badColor: pal.bad,
+        label: hitWords[0].toUpperCase(),
         hasMustache: /mustache|moustache/.test(lower),
       },
     });
-  }
-
-  if (/chart|bar|percent|%|stat|grow|metric|million|billion|أرقام|نسبة|مليون/.test(lower)) {
-    layers.push({
-      id: `${blockId}-chart`,
-      component: 'counter-chart',
-      startMs: 160,
-      endMs: durationMs,
-      zDepth: 1.6,
-      triggerWord: hitWords[0],
-      triggerMs: hit1Ms,
-      params: { accent: pal.secondary, values: [0.28, 0.45, 0.41, 0.68, 0.86, 1.0], label: hitWords[0] },
-    });
-  }
-
-  if (/globe|world|global|language|cloud|internet|عالم|لغات/.test(lower)) {
+  } else if (/\b(globe|world|global|language|languages|cloud|internet|network)\b|عالم|لغات/.test(lower) && canUse('globe-wireframe')) {
+    pickedHero = 'globe-wireframe';
     layers.push({
       id: `${blockId}-globe`,
       component: 'globe-wireframe',
@@ -545,26 +576,76 @@ export function buildDeterministicSceneDsl(opts: {
       zDepth: 1.4,
       triggerWord: hitWords[0],
       triggerMs: hit1Ms,
-      params: { accent: pal.accent },
+      params: { accent: pal.accent, label: hitWords[0] },
+    });
+  } else if (/\b(phone|console|monitor|device|after effects|legacy)\b|هاتف|شاشة/.test(lower) && canUse('device-frame')) {
+    pickedHero = 'device-frame';
+    layers.push({
+      id: `${blockId}-device`,
+      component: 'device-frame',
+      startMs: 80,
+      endMs: durationMs,
+      zDepth: 1.5,
+      triggerWord: hitWords[0],
+      triggerMs: hit1Ms,
+      params: {
+        device: /\bconsole\b/.test(lower) ? 'console' : /\b(monitor|after effects)\b/.test(lower) ? 'monitor' : 'phone',
+        outlineColor: pal.accent,
+        label: hitWords[0],
+      },
+    });
+  } else if (/\b(prompt|ui|interface|timeline|notif|notification|notifications)\b|واجهة/.test(lower)) {
+    const uiComp: DslComponentId = /\btimeline\b/.test(lower) && canUse('fake-ui-timeline')
+      ? 'fake-ui-timeline'
+      : /\bnotif/.test(lower) && canUse('fake-ui-notifications')
+        ? 'fake-ui-notifications'
+        : canUse('fake-ui-prompt')
+          ? 'fake-ui-prompt'
+          : 'hud-glass-panel';
+    pickedHero = uiComp;
+    layers.push({
+      id: `${blockId}-ui`,
+      component: uiComp,
+      startMs: 120,
+      endMs: durationMs,
+      zDepth: 1.7,
+      triggerWord: hitWords[0],
+      triggerMs: hit1Ms,
+      params: {
+        accent: pal.accent,
+        keyword: hitWords[0],
+        title: hitWords[0].toUpperCase(),
+        subtitle: spokenText.length > 42 ? spokenText.slice(0, 42).replace(/\s+\S*$/, '') : spokenText,
+        tiltDeg: -7,
+      },
     });
   }
 
-  // Only add HUD glass panel as hero when no specialized hero component matched
-  if (layers.length < 2) {
+  // Fallback hero rotation when no domain keyword matched or if previousHeroComponent collided:
+  // Rotate cleanly across Style A components so NO two consecutive blocks share a hero component!
+  if (!pickedHero) {
+    const rotation: DslComponentId[] = ['hud-glass-panel', 'mascot-rig', 'terminal-code', 'chip-macro', 'fake-ui-timeline'];
+    const fallbackHero = rotation.find((c) => c !== previousHeroComponent) || 'hud-glass-panel';
+    pickedHero = fallbackHero;
     layers.push({
-      id: `${blockId}-hud`,
-      component: 'hud-glass-panel',
-      startMs: 140,
+      id: `${blockId}-hero`,
+      component: fallbackHero,
+      startMs: 120,
       endMs: durationMs,
       zDepth: 1.6,
       triggerWord: hitWords[0],
       triggerMs: hit1Ms,
       params: {
-        title: hitWords[0].toUpperCase(),
+        title: (subjectKeywords[0] || hitWords[0]).toUpperCase(),
         subtitle: spokenText.length > 42 ? spokenText.slice(0, 42).replace(/\s+\S*$/, '') : spokenText,
+        label: (subjectKeywords[0] || hitWords[0]).toUpperCase(),
+        keyword: hitWords[0],
+        commandLine: `$ ${subjectKeywords.slice(0, 3).join(' ') || 'process'}`,
+        emotion: 'curious',
         accent: pal.accent,
+        pulseColor: pal.secondary,
         badColor: pal.bad,
-        isWarning: /bad|error|fail|warning|bug|danger/.test(lower),
+        isWarning: /\b(bad|error|fail|warning|bug|danger)\b/.test(lower),
       },
     });
   }
@@ -581,11 +662,11 @@ export function buildDeterministicSceneDsl(opts: {
     params: {
       color: pal.secondary,
       accent: pal.accent,
-      mode: /success|win|confetti|perfect|نجاح/.test(lower) ? 'confetti' : 'sparks',
+      mode: /\b(success|win|confetti|perfect)\b|نجاح/.test(lower) ? 'confetti' : 'sparks',
     },
   });
 
-  // Always include word-synced kinetic typography/subtitles with RTL awareness
+  // Always include word-synced kinetic typography/subtitles with ONE yellow keyword highlight
   layers.push({
     id: `${blockId}-text`,
     component: 'kinetic-text',
@@ -599,8 +680,8 @@ export function buildDeterministicSceneDsl(opts: {
       rtl: language === 'ar',
       accent: pal.secondary,
       fg: pal.fg,
-      hitWords,
-      bigger: /bigger|larger|plus grand/.test(lower),
+      hitWords: [hitWords[0]],
+      bigger: /\b(bigger|larger)\b|plus grand/.test(lower),
     },
   });
 
@@ -734,20 +815,32 @@ ${JSON.stringify(candidate)}`;
 
 /**
  * Generates and validates a Scene DSL block via Gemini (if available) with automatic
- * validator + repair loop, falling back cleanly to the deterministic DSL builder.
+ * validator + repair loop. Never hides LLM failure: explicitly sets fallbackUsed + fallbackReason.
  */
 export async function generateValidatedSceneDsl(
   opts: Parameters<typeof buildDeterministicSceneDsl>[0] & { forceLocal?: boolean },
-): Promise<{ dsl: SceneDsl; generator: 'gemini-dsl' | 'deterministic-dsl'; repaired: boolean }> {
+): Promise<{
+  dsl: SceneDsl;
+  generator: 'gemini-dsl' | 'deterministic-dsl';
+  repaired: boolean;
+  fallbackUsed: boolean;
+  fallbackReason?: string;
+}> {
+  let fallbackReason: string | undefined;
+
   if (!opts.forceLocal && hasGeminiKey()) {
     try {
       const mem = loadStyleMemory();
       const sols = findRelevantSolutions(opts.prompt || opts.spokenText, 2);
+      const avoidClause = opts.previousHeroComponent
+        ? `Do NOT use "${opts.previousHeroComponent}" as primary layer (must differ from previous block).`
+        : '';
       const sysPrompt = `You are a MotionForge Scene Director. Output ONLY valid JSON matching schemaVersion "motionforge.dsl/1".
 NEVER write animation code. Output declarative layers from: ${[...VALID_COMPONENTS].join(', ')}.
-Visual Language: ${opts.visualLanguage || detectVisualLanguage(opts.prompt || opts.spokenText)} (A=Neon HUD, B=Cinematic, C=Perspective Fake UI, D=Pop Inserts).
+Visual Language: ${opts.visualLanguage || 'A'} (A=Neon HUD Explainer).
 Duration: ${opts.durationMs}ms. Language: ${opts.language || 'en'}. Format: ${opts.format || '16:9'}.
 Entry anchor: ${JSON.stringify(opts.prevExitAnchor || { kind: 'card', x: 0.5, y: 0.48, color: '#38BDF8' })}.
+${avoidClause}
 Style preferences: ${mem.preferences.slice(0, 5).join(' | ')}
 Top patterns: ${sols.map((s) => `${s.prompt} (${s.componentsUsed.join(',')})`).join(' ; ')}
 Word timestamps: ${JSON.stringify(opts.words.slice(0, 22))}
@@ -761,18 +854,39 @@ Constraints: overlapMs between 400 and 800; camera.keyframes must move continuou
         const parsed = JSON.parse(match[0]) as unknown;
         const check = validateSceneDsl(parsed);
         if (check.valid) {
-          return { dsl: parsed as SceneDsl, generator: 'gemini-dsl', repaired: false };
+          return {
+            dsl: parsed as SceneDsl,
+            generator: 'gemini-dsl',
+            repaired: false,
+            fallbackUsed: false,
+          };
         }
         const repaired = await repairSceneDsl(parsed, check.errors, opts, true);
-        return { dsl: repaired, generator: 'gemini-dsl', repaired: true };
+        return {
+          dsl: repaired,
+          generator: 'gemini-dsl',
+          repaired: true,
+          fallbackUsed: false,
+        };
       }
-    } catch {
-      // Fall back to deterministic DSL
+      fallbackReason = 'Gemini returned non-JSON response';
+    } catch (err) {
+      fallbackReason = err instanceof Error ? err.message : String(err);
     }
+  } else {
+    fallbackReason = opts.forceLocal
+      ? 'forceLocal requested'
+      : 'GEMINI_API_KEY not configured in .env';
   }
 
   const dsl = buildDeterministicSceneDsl(opts);
-  return { dsl, generator: 'deterministic-dsl', repaired: false };
+  return {
+    dsl,
+    generator: 'deterministic-dsl',
+    repaired: false,
+    fallbackUsed: true,
+    fallbackReason,
+  };
 }
 
 /**

@@ -3,6 +3,7 @@ import { callGemini, hasGeminiKey } from './gemini';
 import type { GeneratedScene } from './sceneGenerator';
 import type { RenderResult } from './renderer';
 import type { WordTimestamp } from './transcriber';
+import { extractScriptKeywords, type DslComponentId } from './sceneDsl';
 
 export interface CritiqueScores {
   fidelity: number;
@@ -13,23 +14,29 @@ export interface CritiqueScores {
   average: number;
   fixes: string[];
   evaluator: 'gemini-multimodal' | 'local-visual-critic';
+  fallbackUsed?: boolean;
+  fallbackReason?: string;
+  keywordsChecked?: string[];
 }
 
 const EXPECTED_MOTIFS: Array<{ regex: RegExp; componentIds: string[]; hint: string }> = [
-  { regex: /licorne|unicorn|chat|cat|mitrailleuse|machine gun|laser/i, componentIds: ['unicorn-cat-laser', 'unicorn-laser'], hint: 'Include unicorn-laser action layer' },
-  { regex: /montagne|mountain|détruit|destroy/i, componentIds: ['mountain-destructible', 'unicorn-laser'], hint: 'Include mountain-destructible layer' },
-  { regex: /dézoom|zoom out|pull back|téléphone|phone/i, componentIds: ['camera-zoom-out-nested', 'device-frame'], hint: 'Add continuous camera zoom/device layer' },
-  { regex: /after effects|toile|araignée|cobweb|poussiér|dusty/i, componentIds: ['after-effects-dusty-cobwebs', 'device-frame'], hint: 'Render dusty NLE/device overlay' },
-  { regex: /journal|newspaper|panique|panic/i, componentIds: ['newspaper-character', 'newspaper-panic', 'mascot-rig'], hint: 'Render character/mascot with panic animation' },
-  { regex: /flamme|flame|feu|fire|braise/i, componentIds: ['fire-panic-particles', 'newspaper-panic', 'particles-burst'], hint: 'Add fire/particles system' },
-  { regex: /curseur|cursor|dépose|drop|clic|click/i, componentIds: ['cursor-drag-drop', 'fake-ui-prompt', 'newspaper-panic'], hint: 'Animate cursor/UI motion' },
-  { regex: /robot|loupe|magnifying/i, componentIds: ['robot-inspector-loupe', 'robot-inspector', 'mascot-rig'], hint: 'Include robot-inspector or mascot-rig layer' },
-  { regex: /nuage|cloud|câble|cable/i, componentIds: ['cloud-cables-network', 'robot-inspector'], hint: 'Connect cloud-cables-network beams' },
-  { regex: /graphique|barre|bar|pourcent|percent|croissance|grow|stat|chart|metric|counter|ثلاثمئة/i, componentIds: ['animated-bar-chart', 'counter-chart'], hint: 'Render animated counter/bar chart' },
-  { regex: /globe|monde|world|3d|planète|planet|carte|map/i, componentIds: ['globe-3d-wireframe', 'globe-wireframe'], hint: 'Render globe-wireframe' },
-  { regex: /glitch|bug|slop/i, componentIds: ['glitch-chromatic', 'light-flash', 'glass-shatter'], hint: 'Add glitch/shatter pass' },
-  { regex: /chip|cpu|ram|silicon|copper/i, componentIds: ['chip-macro'], hint: 'Render chip-macro layer' },
-  { regex: /terminal|code|script/i, componentIds: ['terminal-code'], hint: 'Render terminal-code layer' },
+  { regex: /\b(licorne|unicorn|chat|cat|mitrailleuse|machine gun|laser)\b/i, componentIds: ['unicorn-cat-laser', 'unicorn-laser'], hint: 'Include unicorn-laser action layer' },
+  { regex: /\b(montagne|mountain|détruit|destroy)\b/i, componentIds: ['mountain-destructible', 'unicorn-laser'], hint: 'Include mountain-destructible layer' },
+  { regex: /\b(dézoom|zoom out|pull back|téléphone|phone|smartphone)\b/i, componentIds: ['camera-zoom-out-nested', 'device-frame'], hint: 'Add continuous camera zoom/device layer' },
+  { regex: /\b(after effects|toile|araignée|cobweb|cobwebs|poussiér|dusty)\b/i, componentIds: ['after-effects-dusty-cobwebs', 'device-frame'], hint: 'Render dusty NLE/device overlay' },
+  { regex: /\b(journal|newspaper|panique|panic|panicking)\b/i, componentIds: ['newspaper-character', 'newspaper-panic', 'mascot-rig'], hint: 'Render character/mascot with panic animation' },
+  { regex: /\b(flamme|flame|feu|fire|braise)\b/i, componentIds: ['fire-panic-particles', 'newspaper-panic', 'particles-burst'], hint: 'Add fire/particles system' },
+  { regex: /\b(curseur|cursor|dépose|drop|clic|click)\b/i, componentIds: ['cursor-drag-drop', 'fake-ui-prompt', 'newspaper-panic'], hint: 'Animate cursor/UI motion' },
+  { regex: /\b(robot|loupe|magnifying)\b/i, componentIds: ['robot-inspector-loupe', 'robot-inspector', 'mascot-rig'], hint: 'Include robot-inspector or mascot-rig layer' },
+  { regex: /\b(nuage|cloud|câble|cable|cables)\b/i, componentIds: ['cloud-cables-network', 'robot-inspector'], hint: 'Connect cloud-cables-network beams' },
+  { regex: /\b(graphique|barre|bar|bars|pourcent|percent|croissance|grow|stat|chart|metric|counter)\b|ثلاثمئة/i, componentIds: ['animated-bar-chart', 'counter-chart'], hint: 'Render animated counter/bar chart' },
+  { regex: /\b(globe|monde|world|3d|planète|planet|carte|map)\b/i, componentIds: ['globe-3d-wireframe', 'globe-wireframe'], hint: 'Render globe-wireframe' },
+  { regex: /\b(glitch|bug|slop)\b/i, componentIds: ['glitch-chromatic', 'light-flash', 'glass-shatter'], hint: 'Add glitch/shatter pass' },
+  { regex: /\b(chip|cpu|ram|silicon|copper)\b/i, componentIds: ['chip-macro'], hint: 'Render chip-macro layer' },
+  { regex: /\b(terminal|code|script)\b/i, componentIds: ['terminal-code'], hint: 'Render terminal-code layer' },
+  { regex: /\b(notification|notifications|notif|card|cards)\b/i, componentIds: ['fake-ui-notifications'], hint: 'Render fake-ui-notifications stack' },
+  { regex: /\b(prompt|timeline)\b/i, componentIds: ['fake-ui-prompt', 'fake-ui-timeline', 'robot-inspector'], hint: 'Render perspective fake-ui prompt or timeline' },
+  { regex: /\b(mascot|mascotte)\b/i, componentIds: ['mascot-rig'], hint: 'Render mascot-rig character' },
 ];
 
 /**
@@ -94,11 +101,24 @@ export function critiqueSceneStructure(opts: {
 
 export async function critiqueRenderedBlock(opts: {
   prompt: string;
+  spokenText?: string;
   scene: GeneratedScene;
   render: RenderResult;
   words: WordTimestamp[];
+  previousHeroComponent?: DslComponentId;
+  currentHeroComponent?: DslComponentId;
 }): Promise<CritiqueScores> {
-  const { prompt, scene, render, words } = opts;
+  const {
+    prompt,
+    spokenText = prompt,
+    scene,
+    render,
+    words,
+    previousHeroComponent,
+    currentHeroComponent,
+  } = opts;
+  const keywords = extractScriptKeywords(spokenText, 4);
+  let fallbackReason: string | undefined;
 
   if (hasGeminiKey() && render.keyframePaths.length > 0) {
     try {
@@ -108,16 +128,20 @@ export async function critiqueRenderedBlock(opts: {
           data: fs.readFileSync(p).toString('base64'),
         },
       }));
-      const evalPrompt = `Évalue ces 3 images clés (début, milieu, fin) d'une animation 1080p générée pour la description :
-"${prompt}"
-Timestamps des mots : ${JSON.stringify(words.slice(0, 18))}
-Réponds UNIQUEMENT en JSON valide :
-{"fidelity":0-100,"readability":0-100,"wordTiming":0-100,"visualQuality":0-100,"smoothness":0-100,"fixes":["correction courte si score < 85"]}`;
+      const evalPrompt = `Evaluate these 3 keyframes (start, middle, end) of a 1080p motion-design block for:
+Prompt: "${prompt}"
+Spoken text: "${spokenText}"
+Key nouns/verbs that MUST be visually represented: ${JSON.stringify(keywords)}
+Word timestamps: ${JSON.stringify(words.slice(0, 18))}
+Respond ONLY with valid JSON:
+{"fidelity":0-100,"readability":0-100,"wordTiming":0-100,"visualQuality":0-100,"smoothness":0-100,"missingKeywords":["any keyword not visible"],"fixes":["short fix if score < 85"]}`;
 
       const raw = await callGemini([{ text: evalPrompt }, ...imageParts], { temperature: 0.1 });
       const jsonMatch = raw.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]) as Omit<CritiqueScores, 'average' | 'evaluator'>;
+        const parsed = JSON.parse(jsonMatch[0]) as Omit<CritiqueScores, 'average' | 'evaluator'> & {
+          missingKeywords?: string[];
+        };
         const avg = Math.round(
           (parsed.fidelity +
             parsed.readability +
@@ -126,14 +150,25 @@ Réponds UNIQUEMENT en JSON valide :
             parsed.smoothness) /
             5,
         );
-        return { ...parsed, average: avg, evaluator: 'gemini-multimodal' };
+        return {
+          ...parsed,
+          average: avg,
+          evaluator: 'gemini-multimodal',
+          fallbackUsed: false,
+          keywordsChecked: keywords,
+        };
       }
-    } catch {
-      // Fall back to deterministic visual critic
+      fallbackReason = 'Gemini multimodal returned non-JSON response';
+    } catch (err) {
+      fallbackReason = err instanceof Error ? err.message : String(err);
     }
+  } else {
+    fallbackReason = hasGeminiKey()
+      ? 'No rendered keyframe PNGs provided'
+      : 'GEMINI_API_KEY not configured in .env';
   }
 
-  // Local deterministic visual & structural critic over rendered PNGs + scene coverage
+  // Deterministic rendered-frame & semantic noun/verb check (explicitly flagged fallbackUsed: true)
   const fixes: string[] = [];
   let missingMotifs = 0;
 
@@ -145,6 +180,17 @@ Réponds UNIQUEMENT en JSON valide :
       missingMotifs += 1;
       fixes.push(motif.hint);
     }
+  }
+
+  if (previousHeroComponent && currentHeroComponent && previousHeroComponent === currentHeroComponent) {
+    missingMotifs += 1;
+    fixes.push(`Hero component "${currentHeroComponent}" repeated from previous block`);
+  }
+
+  const hay = `${scene.drawBody} ${scene.html}`.toLowerCase();
+  const missingKeywords = keywords.filter((kw) => !hay.includes(kw.toLowerCase()));
+  if (missingKeywords.length > 0) {
+    fixes.push(`Missing script keywords in scene: ${missingKeywords.join(', ')}`);
   }
 
   const hasQuotedWords = /(?:^|[\s(])(?:'[^']{2,40}'|"[^"]{2,40}"|«[^»]{2,40}»|“[^”]{2,40}”)(?=$|[\s.,;:!?)])/.test(prompt);
@@ -163,7 +209,7 @@ Réponds UNIQUEMENT en JSON valide :
   const hasSubtitles =
     scene.html.includes('drawKineticWords') ||
     scene.componentsUsed.includes('kinetic-text');
-  const fidelity = Math.max(40, Math.min(96, 93 - missingMotifs * 16));
+  const fidelity = Math.max(40, Math.min(96, 93 - missingMotifs * 16 - missingKeywords.length * 8));
   const readability = hasSubtitles && render.nonBlankScore >= 80 ? 91 : 74;
   const wordTiming = triggerCoverage;
   const visualQuality = Math.min(95, render.nonBlankScore);
@@ -186,5 +232,8 @@ Réponds UNIQUEMENT en JSON valide :
     average,
     fixes,
     evaluator: 'local-visual-critic',
+    fallbackUsed: true,
+    fallbackReason,
+    keywordsChecked: keywords,
   };
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { AiConfig, LibraryAsset, Project, StudioStep, StylePreset } from './types/project';
 import {
-  createDemoProject,
+  createEmptyProject,
   DEFAULT_AI_CONFIG,
   DEFAULT_LIBRARY_ASSETS,
   STYLE_PRESETS,
@@ -11,10 +11,10 @@ import { StudioShell } from './components/StudioShell';
 import { ApiDocsModal } from './components/ApiDocsModal';
 
 const STORAGE_KEYS = {
-  project: 'motion_studio_project_v1',
-  styles: 'motion_studio_styles_v1',
-  assets: 'motion_studio_assets_v1',
-  ai: 'motion_studio_ai_v1',
+  project: 'motionforge_project_v2',
+  styles: 'motionforge_styles_v2',
+  assets: 'motionforge_assets_v2',
+  ai: 'motionforge_ai_v2',
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -29,16 +29,14 @@ function readStorage<T>(key: string, fallback: T): T {
 
 export const App: React.FC = () => {
   const [route, setRoute] = useState<'landing' | 'studio'>(() =>
-    window.location.hash.startsWith('#/studio') ? 'studio' : 'landing',
+    window.location.hash === '#/landing' ? 'landing' : 'studio',
   );
   const [apiModalOpen, setApiModalOpen] = useState(false);
 
   const [project, setProject] = useState<Project>(() =>
-    readStorage(STORAGE_KEYS.project, createDemoProject()),
+    readStorage(STORAGE_KEYS.project, createEmptyProject()),
   );
-  const [styles, setStyles] = useState<StylePreset[]>(() =>
-    readStorage(STORAGE_KEYS.styles, STYLE_PRESETS),
-  );
+  const [styles, setStyles] = useState<StylePreset[]>(STYLE_PRESETS);
   const [assets, setAssets] = useState<LibraryAsset[]>(() =>
     readStorage(STORAGE_KEYS.assets, DEFAULT_LIBRARY_ASSETS),
   );
@@ -85,7 +83,7 @@ export const App: React.FC = () => {
   };
 
   const backToLanding = () => {
-    window.location.hash = '';
+    window.location.hash = '#/landing';
     setRoute('landing');
     window.scrollTo({ top: 0 });
   };
@@ -107,7 +105,7 @@ export const App: React.FC = () => {
           onUpdateStyles={setStyles}
           onUpdateAssets={setAssets}
           onUpdateAiConfig={setAiConfig}
-          onResetDemo={() => setProject(createDemoProject())}
+          onResetDemo={() => setProject(createEmptyProject())}
           onBackToLanding={backToLanding}
         />
       )}

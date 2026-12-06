@@ -21,6 +21,7 @@ import {
 } from '../sceneDsl';
 import { compileDslToDrawBody, getDslDimensions, renderDslToHtml } from '../dslRenderer';
 import { evaluateQualityGates } from '../qualityGates';
+import { loadFlowMediaDataUris, resolveFlowInboxMedia } from '../flowInbox';
 
 describe('local motion pipeline modules', () => {
   it('aligner removes fillers and duplicate false starts', () => {
@@ -162,5 +163,58 @@ describe('local motion pipeline modules', () => {
     });
     expect(gates.passed).toBe(true);
     expect(gates.wordHitOffsetMaxFrames).toBeLessThanOrEqual(3);
+  });
+
+  it('prevents substring false-positives in critic and embeds flow_inbox media into DSL render', () => {
+    // Word-boundary check: "notifications" & "catching" must NOT trigger "cat" -> unicorn-laser
+    const words = buildWordTimestampsFromText('Notification cards cascade while catching fire.', 3000);
+    const dsl = buildDeterministicSceneDsl({
+      blockId: 'notif-test',
+      spokenText: 'Notification cards cascade while catching fire.',
+      prompt: 'Perspective notification stack cascades while catching fire.',
+      durationMs: 3000,
+      words,
+    });
+    const critique = critiqueSceneStructure({
+      prompt: dsl.oneSentenceIdea,
+      scene: {
+        html: renderDslToHtml(dsl, words),
+        drawBody: compileDslToDrawBody(dsl, words),
+        componentsUsed: dsl.layers.map((l) => l.component),
+        triggerTimestamps: [],
+        generator: 'local-procedural',
+      },
+      words,
+    });
+    expect(critique.fixes).not.toContain('Include unicorn-laser action layer');
+    expect(critique.average).toBeGreaterThanOrEqual(92);
+
+    // Flow inbox image resolution + data URI embedding
+    const tmpInbox = path.join(os.tmpdir(), `flow-inbox-${Date.now()}`);
+    fs.mkdirSync(tmpInbox, { recursive: true });
+    try {
+      const tinyPng = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+      );
+      fs.writeFileSync(path.join(tmpInbox, 'blk-flow-1.png'), tinyPng);
+      const match = resolveFlowInboxMedia('blk-flow-1', 2500, tmpInbox, tmpInbox);
+      expect(match?.kind).toBe('image');
+      const uris = loadFlowMediaDataUris(match!.preparedPath, match?.framePaths);
+      expect(uris[0]).toMatch(/^data:image\/png;base64,/);
+
+      const flowDsl = buildDeterministicSceneDsl({
+        blockId: 'blk-flow-1',
+        spokenText: 'Clip inserted from Google Flow.',
+        durationMs: 2500,
+        words: buildWordTimestampsFromText('Clip inserted from Google Flow.', 2500),
+        flowMediaPath: match!.preparedPath,
+      });
+      const compiled = compileDslToDrawBody(flowDsl, words, uris);
+      expect(compiled).toContain('flow-media');
+      expect(compiled).toContain('data:image/png;base64,');
+    } finally {
+      fs.rmSync(tmpInbox, { recursive: true, force: true });
+    }
   });
 });

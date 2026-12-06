@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import type { SceneDsl } from './sceneDsl';
+import { getHeroComponent, type SceneDsl } from './sceneDsl';
 import type { RenderResult } from './renderer';
 import type { WordTimestamp } from './transcriber';
 import type { LoudnessMetrics } from './audioMixer';
@@ -9,17 +9,25 @@ const FFMPEG_EXE = fs.existsSync('C:/ffmpeg/bin/ffmpeg.exe')
   ? 'C:/ffmpeg/bin/ffmpeg.exe'
   : 'ffmpeg';
 
+const FFPROBE_EXE = fs.existsSync('C:/ffmpeg/bin/ffprobe.exe')
+  ? 'C:/ffmpeg/bin/ffprobe.exe'
+  : 'ffprobe';
+
 export interface QualityGateResult {
   passed: boolean;
   hardCutCount: number;
   unintentionalHardCuts: number;
   anchorOverlapOk: boolean;
   noStaticSegmentOk: boolean;
+  maxStaticSpanS: number;
+  noConsecutiveRepeatHeroOk: boolean;
   wordHitOffsetMaxFrames: number;
   safeMarginsOk: boolean;
   eventsPerSecond: number;
   rhythmOk: boolean;
   loudnessOk: boolean;
+  measuredFps?: number;
+  measuredDurationS?: number;
   failures: string[];
 }
 
@@ -34,6 +42,49 @@ export function measureHardCutsFromVideo(mp4Path: string): number {
     return [...log.matchAll(/pts_time:([\d.]+)/g)].length;
   } catch {
     return 0;
+  }
+}
+
+/**
+ * Measures maximum static (duplicate-frame) span in seconds directly from a rendered MP4 using FFmpeg freezedetect.
+ */
+export function measureMaxStaticSpanS(mp4Path: string): number {
+  if (!fs.existsSync(mp4Path)) return 0;
+  try {
+    const log = execFileSync(
+      FFMPEG_EXE,
+      ['-i', mp4Path, '-vf', 'freezedetect=n=0.002:d=0.4', '-f', 'null', '-'],
+      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] },
+    );
+    const durs = [...log.matchAll(/freeze_duration:\s*([\d.]+)/g)].map((m) => Number(m[1]));
+    return durs.length > 0 ? Number(Math.max(...durs).toFixed(2)) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function probeVideoStreamMetrics(mp4Path: string): { fps?: number; durationS?: number } {
+  if (!fs.existsSync(mp4Path)) return {};
+  try {
+    const raw = execFileSync(
+      FFPROBE_EXE,
+      ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate,duration', '-of', 'json', mp4Path],
+      { encoding: 'utf8' },
+    );
+    const parsed = JSON.parse(raw) as {
+      streams?: Array<{ r_frame_rate?: string; duration?: string }>;
+    };
+    const st = parsed.streams?.[0];
+    if (!st) return {};
+    let fps: number | undefined;
+    if (st.r_frame_rate && st.r_frame_rate.includes('/')) {
+      const [num, den] = st.r_frame_rate.split('/').map(Number);
+      if (den > 0) fps = Number((num / den).toFixed(2));
+    }
+    const durationS = st.duration ? Number(Number(st.duration).toFixed(2)) : undefined;
+    return { fps, durationS };
+  } catch {
+    return {};
   }
 }
 
@@ -75,8 +126,13 @@ export function evaluateQualityGates(opts: {
     }
   }
 
-  // 3. No static segment > 0.5s (both DSL camera delta and rendered frameMotionScore)
+  // 3. No static segment > 0.5s (both DSL camera delta, rendered frameMotionScore, and real MP4 freezedetect)
   let noStaticSegmentOk = true;
+  const maxStaticSpanS = mp4Path ? measureMaxStaticSpanS(mp4Path) : 0;
+  if (maxStaticSpanS > 0.5) {
+    noStaticSegmentOk = false;
+    failures.push(`Real MP4 contains static segment ${maxStaticSpanS}s > 0.5s`);
+  }
   for (let i = 0; i < dsls.length; i++) {
     const d = dsls[i];
     const kfs = d.camera.keyframes;
@@ -90,6 +146,17 @@ export function evaluateQualityGates(opts: {
     if (camDelta < 0.02 || (r && r.frameMotionScore < 75)) {
       noStaticSegmentOk = false;
       failures.push(`Static segment detected in ${d.blockId}`);
+    }
+  }
+
+  // 3b. No two consecutive blocks share the same hero component
+  let noConsecutiveRepeatHeroOk = true;
+  for (let i = 1; i < dsls.length; i++) {
+    const prevHero = getHeroComponent(dsls[i - 1]);
+    const currHero = getHeroComponent(dsls[i]);
+    if (prevHero && currHero && prevHero === currHero) {
+      noConsecutiveRepeatHeroOk = false;
+      failures.push(`Consecutive blocks ${dsls[i - 1].blockId} and ${dsls[i].blockId} repeat hero component ${currHero}`);
     }
   }
 
@@ -155,17 +222,23 @@ export function evaluateQualityGates(opts: {
     );
   }
 
+  const videoProbe = mp4Path ? probeVideoStreamMetrics(mp4Path) : {};
+
   return {
     passed: failures.length === 0,
     hardCutCount,
     unintentionalHardCuts,
     anchorOverlapOk,
     noStaticSegmentOk,
+    maxStaticSpanS,
+    noConsecutiveRepeatHeroOk,
     wordHitOffsetMaxFrames,
     safeMarginsOk,
     eventsPerSecond,
     rhythmOk,
     loudnessOk,
+    measuredFps: videoProbe.fps,
+    measuredDurationS: videoProbe.durationS,
     failures,
   };
 }

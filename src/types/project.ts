@@ -114,7 +114,19 @@ export interface StoryboardBlock {
   generatedHtml?: string;
   critiqueScore?: number;
   componentsUsed?: string[];
-  generatorKind?: 'gemini' | 'local-procedural';
+  generatorKind?: 'gemini' | 'local-procedural' | 'gemini-dsl' | 'deterministic-dsl';
+  cacheKey?: string;
+  fallbackUsed?: boolean;
+  fallbackReason?: string;
+  flowPrompt?: string;
+  dsl?: Record<string, unknown>;
+  qualityGate?: {
+    passed: boolean;
+    eventsPerSecond: number;
+    hardCutCount: number;
+    wordHitOffsetMaxFrames: number;
+    failures: string[];
+  };
   status: 'pending' | 'editing' | 'ready';
 }
 
@@ -185,6 +197,7 @@ export interface Project {
   segments: CutSegment[];
   blocks: StoryboardBlock[];
   finishing: FinishingSettings;
+  pipelineWarnings?: string[];
   updatedAt: string;
 }
 

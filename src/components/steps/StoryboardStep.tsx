@@ -22,9 +22,9 @@ import type {
   TransitionKind,
 } from '../../types/project';
 import { MotionPreviewCanvas } from '../MotionPreviewCanvas';
-import { compileBlockProcedural, extractAssetMentions, generateIdeaWithAi } from '../../engine/motionCompiler';
+import { extractAssetMentions } from '../../engine/scriptHelpers';
 import { exportStoryboardJson } from '../../engine/exportEngine';
-import { runMagicPipelineViaApi } from '../../engine/pipelineClient';
+import { generateBlockViaPipeline, runMagicPipelineViaApi } from '../../engine/pipelineClient';
 
 interface StoryboardStepProps {
   project: Project;
@@ -33,7 +33,7 @@ interface StoryboardStepProps {
   aiConfig: AiConfig;
   onChangeStyle: (styleId: string) => void;
   onUpdateBlocks: (blocks: StoryboardBlock[]) => void;
-  onApplyMagicResult?: (blocks: StoryboardBlock[], sfxEvents?: SfxEvent[]) => void;
+  onApplyMagicResult?: (blocks: StoryboardBlock[], sfxEvents?: SfxEvent[], warnings?: string[]) => void;
   onStartEdit: () => void;
 }
 
@@ -52,6 +52,7 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
   const [playing, setPlaying] = useState(false);
   const [currentTimeS, setCurrentTimeS] = useState(0);
   const [generatingMagic, setGeneratingMagic] = useState(false);
+  const [magicError, setMagicError] = useState('');
 
   const activeStyle = styles.find((s) => s.id === project.styleId) || styles[0];
   const selectedBlock =
@@ -76,9 +77,10 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
         merged.generatedDrawBody = undefined;
         merged.generatedHtml = undefined;
         merged.critiqueScore = undefined;
+        merged.cacheKey = undefined;
+        merged.status = 'pending';
       }
       merged.assets = [...new Set([...merged.assets, ...extractAssetMentions(merged.idea)])];
-      merged.compiledScene = compileBlockProcedural(merged, activeStyle);
       return merged;
     });
     onUpdateBlocks(next);
@@ -98,8 +100,9 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
       spokenText: `${prev.spokenText} ${curr.spokenText}`.trim(),
       idea: `${prev.idea} ${curr.idea}`.trim(),
       segmentIds: [...prev.segmentIds, ...curr.segmentIds],
+      generatedDrawBody: undefined,
+      status: 'pending',
     };
-    merged.compiledScene = compileBlockProcedural(merged, activeStyle);
     const next = [
       ...project.blocks.slice(0, idx - 1),
       merged,
@@ -111,42 +114,60 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
 
   const runMagicStoryboard = async () => {
     setGeneratingMagic(true);
+    setMagicError('');
     try {
-      if (aiConfig.provider === 'local' || aiConfig.provider === 'gemini') {
-        const apiRes = await runMagicPipelineViaApi({
-          script: project.script,
-          segments: project.segments,
-          style: activeStyle,
-        });
-        if (apiRes && apiRes.blocks.length > 0) {
-          const compiledBlocks = apiRes.blocks.map((blk) => ({
-            ...blk,
-            compiledScene: compileBlockProcedural(blk, activeStyle),
-          }));
-          if (onApplyMagicResult) {
-            onApplyMagicResult(compiledBlocks, apiRes.sfxEvents);
-          } else {
-            onUpdateBlocks(compiledBlocks);
-          }
-          setSelectedBlockId(compiledBlocks[0].id);
-          return;
+      const apiRes = await runMagicPipelineViaApi({
+        script: project.script,
+        segments: project.segments,
+        style: activeStyle,
+        language: project.language === 'fr' || project.language === 'ar' ? project.language : 'en',
+        format: project.format,
+      });
+      if (apiRes && apiRes.blocks.length > 0) {
+        if (onApplyMagicResult) {
+          onApplyMagicResult(apiRes.blocks, apiRes.sfxEvents, apiRes.warnings);
+        } else {
+          onUpdateBlocks(apiRes.blocks);
         }
+        setSelectedBlockId(apiRes.blocks[0].id);
+        return;
       }
 
-      const updated = await Promise.all(
-        project.blocks.map(async (b, idx) => {
-          const idea = await generateIdeaWithAi(b.spokenText, idx, activeStyle, aiConfig);
-          const nextBlock: StoryboardBlock = {
+      // If /api/pipeline/magic-pipeline failed, explicitly regenerate each block via /api/pipeline/generate-block or surface error
+      if (project.blocks.length === 0) {
+        setMagicError('Pipeline server unreachable. Run with `npm run dev` to generate Scene DSL.');
+        return;
+      }
+      const regenerated = await Promise.all(
+        project.blocks.map(async (b) => {
+          const res = await generateBlockViaPipeline(b, activeStyle, false, {
+            language: project.language,
+            format: project.format,
+          });
+          if (!res) {
+            throw new Error('Pipeline API unavailable');
+          }
+          return {
             ...b,
-            idea,
-            mode: 'animated',
-            generatedDrawBody: undefined,
+            status: 'ready' as const,
+            wordTimestamps: res.words,
+            generatedDrawBody: res.drawBody,
+            generatedHtml: res.html,
+            critiqueScore: res.critique.average,
+            componentsUsed: res.componentsUsed,
+            generatorKind: res.generator,
+            cacheKey: res.cacheKey,
+            fallbackUsed: res.fallbackUsed,
+            fallbackReason: res.fallbackReason,
+            flowPrompt: res.flowPrompt,
+            dsl: res.dsl,
+            qualityGate: res.qualityGate,
           };
-          nextBlock.compiledScene = compileBlockProcedural(nextBlock, activeStyle);
-          return nextBlock;
         }),
       );
-      onUpdateBlocks(updated);
+      onUpdateBlocks(regenerated);
+    } catch (err) {
+      setMagicError(err instanceof Error ? err.message : 'Generation failed');
     } finally {
       setGeneratingMagic(false);
     }
@@ -179,10 +200,9 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
                 transition: item.transition || 'animated',
                 assets: item.assets || [],
                 revisions: [],
-                status: 'ready',
+                status: 'pending',
               };
               cursor = endS;
-              blk.compiledScene = compileBlockProcedural(blk, activeStyle);
               return blk;
             },
           );
@@ -254,13 +274,16 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
             </p>
             <button
               type="button"
-              className="btn"
+              className="btn p"
               disabled={generatingMagic}
               onClick={() => void runMagicStoryboard()}
             >
               <Wand2 size={14} />{' '}
-              {generatingMagic ? 'Generating blocks...' : 'Magic Auto-Storyboard'}
+              {generatingMagic ? 'Generating Scene DSL...' : 'Generate Scene DSL'}
             </button>
+            {magicError && (
+              <p style={{ fontSize: 12.5, color: 'var(--err)' }}>{magicError}</p>
+            )}
             <div style={{ display: 'flex', gap: 8 }}>
               <label className="btn sm" style={{ flex: 1 }}>
                 <Upload size={13} /> Import JSON
@@ -322,9 +345,8 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
                   transition: 'animated',
                   assets: [],
                   revisions: [],
-                  status: 'ready',
+                  status: 'pending',
                 };
-                nextBlk.compiledScene = compileBlockProcedural(nextBlk, activeStyle);
                 onUpdateBlocks([...project.blocks, nextBlk]);
                 setSelectedBlockId(nextBlk.id);
               }}

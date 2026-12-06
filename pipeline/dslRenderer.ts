@@ -19,6 +19,7 @@ export function getDslDimensions(format: VideoFormat): { width: number; height: 
 export function compileDslToDrawBody(
   dsl: SceneDsl,
   words: WordTimestamp[],
+  flowMediaFrames: string[] = [],
 ): string {
   const rtlFontLink =
     dsl.language === 'ar'
@@ -28,6 +29,24 @@ export function compileDslToDrawBody(
   return `${rtlFontLink}
 var __dsl = ${JSON.stringify(dsl)};
 var __words = ${JSON.stringify(words)};
+var __flowSrcs = ${JSON.stringify(flowMediaFrames)};
+if (typeof window !== 'undefined') {
+  window.__flowImages = window.__flowImages || [];
+  if (window.__flowSrcKey !== __flowSrcs.length + ':' + (__flowSrcs[0] || '').slice(0, 32)) {
+    window.__flowSrcKey = __flowSrcs.length + ':' + (__flowSrcs[0] || '').slice(0, 32);
+    window.__flowReady = __flowSrcs.length === 0;
+    var __loaded = 0;
+    window.__flowImages = __flowSrcs.map(function (src) {
+      var img = new Image();
+      img.onload = img.onerror = function () {
+        __loaded += 1;
+        if (__loaded >= __flowSrcs.length) window.__flowReady = true;
+      };
+      img.src = src;
+      return img;
+    });
+  }
+}
 
 function __interpCamera(tMs) {
   var kfs = __dsl.camera.keyframes || [{ atFrac: 0, zoom: 1, panX: 0, panY: 0 }, { atFrac: 1, zoom: 1.12, panX: 0.01, panY: 0 }];
@@ -122,6 +141,28 @@ function __drawLayersAt(sampleCtx, w, h, sampleMs) {
     } else if (l.component === 'robot-inspector') {
       MotionLib.drawCablesCloud(sampleCtx, w, h, sampleMs, { connectStartMs: Math.round(__dsl.durationMs * 0.35), cableCount: 8 });
       MotionLib.drawRobotLoupe(sampleCtx, w, h, sampleMs, { x: w * 0.5, y: h * 0.45, visorLabel: 'motionforge' });
+    } else if (l.component === 'flow-media' && typeof window !== 'undefined' && window.__flowImages && window.__flowImages.length > 0) {
+      var imgs = window.__flowImages;
+      var fIdx = Math.min(imgs.length - 1, Math.max(0, Math.floor((sampleMs / Math.max(1, __dsl.durationMs)) * imgs.length)));
+      var img = imgs[fIdx];
+      if (img && img.complete && img.naturalWidth > 0) {
+        var fw = w * 0.78;
+        var fh = h * 0.56;
+        var fx = (w - fw) / 2;
+        var fy = h * 0.16;
+        sampleCtx.save();
+        MotionLib.roundRect(sampleCtx, fx, fy, fw, fh, 24);
+        sampleCtx.clip();
+        var coverScale = Math.max(fw / img.naturalWidth, fh / img.naturalHeight) * (1 + 0.06 * (sampleMs / Math.max(1, __dsl.durationMs)));
+        var dw = img.naturalWidth * coverScale;
+        var dh = img.naturalHeight * coverScale;
+        sampleCtx.drawImage(img, w * 0.5 - dw / 2, fy + fh * 0.5 - dh / 2, dw, dh);
+        sampleCtx.restore();
+        sampleCtx.strokeStyle = p.borderColor || '#38BDF8';
+        sampleCtx.lineWidth = 4;
+        MotionLib.roundRect(sampleCtx, fx, fy, fw, fh, 24);
+        sampleCtx.stroke();
+      }
     }
     sampleCtx.restore();
   }
@@ -156,9 +197,13 @@ if (__dsl.camera && __dsl.camera.motionBlur && __camSpeed > 0.008) {
 `;
 }
 
-export function renderDslToHtml(dsl: SceneDsl, words: WordTimestamp[]): string {
+export function renderDslToHtml(
+  dsl: SceneDsl,
+  words: WordTimestamp[],
+  flowMediaFrames: string[] = [],
+): string {
   const { width, height } = getDslDimensions(dsl.format);
-  const drawBody = compileDslToDrawBody(dsl, words);
+  const drawBody = compileDslToDrawBody(dsl, words, flowMediaFrames);
   const dir = dsl.language === 'ar' ? 'rtl' : 'ltr';
   return `<!doctype html>
 <html lang="${dsl.language}" dir="${dir}">

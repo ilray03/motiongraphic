@@ -1,0 +1,99 @@
+{
+  "timestamp": "2026-12-06T17:58:59.030Z",
+  "referenceBaseline": "EMPTY /reference -> STYLE_BIBLE baseline (0.75-1.25 events/s, <=0.5s static, <=1 cut/30s, -14 LUFS)",
+  "dependence": {
+    "ssimCpuRobot": 0.8181,
+    "ssimCpuFinance": 0.7302,
+    "ssimRobotFinance": 0.7739,
+    "passed": true
+  },
+  "editIsolation": {
+    "editB1Ssim": 1,
+    "editB2Ssim": 0.8482,
+    "passed": true
+  },
+  "fidelityPassed": true,
+  "realGatesPassed": true,
+  "artifacts": [
+    {
+      "name": "cpu_cache",
+      "mp4Path": "benchmark\\review\\cpu_cache.mp4",
+      "contactSheetPath": "benchmark\\review\\cpu_cache_contact_sheet.png",
+      "fps": 30,
+      "durationS": 7.53,
+      "eventsPerSecond": 1.59,
+      "maxStaticSpanS": 0,
+      "hardCuts": 0,
+      "integratedLufs": -14,
+      "truePeakDb": -1.5,
+      "heroes": [
+        "chip-macro",
+        "hud-glass-panel"
+      ],
+      "fallbackReasons": [
+        "Voice fallback (ffprobe-estimated)",
+        "fetch failed"
+      ]
+    },
+    {
+      "name": "robot_story",
+      "mp4Path": "benchmark\\review\\robot_story.mp4",
+      "contactSheetPath": "benchmark\\review\\robot_story_contact_sheet.png",
+      "fps": 30,
+      "durationS": 7.93,
+      "eventsPerSecond": 1.51,
+      "maxStaticSpanS": 0,
+      "hardCuts": 0,
+      "integratedLufs": -14,
+      "truePeakDb": -1.5,
+      "heroes": [
+        "mascot-rig",
+        "terminal-code"
+      ],
+      "fallbackReasons": [
+        "Voice fallback (ffprobe-estimated)",
+        "fetch failed"
+      ]
+    },
+    {
+      "name": "finance_chart",
+      "mp4Path": "benchmark\\review\\finance_chart.mp4",
+      "contactSheetPath": "benchmark\\review\\finance_chart_contact_sheet.png",
+      "fps": 30,
+      "durationS": 8.03,
+      "eventsPerSecond": 1.49,
+      "maxStaticSpanS": 0,
+      "hardCuts": 0,
+      "integratedLufs": -14,
+      "truePeakDb": -1.5,
+      "heroes": [
+        "counter-chart",
+        "globe-wireframe"
+      ],
+      "fallbackReasons": [
+        "Voice fallback (ffprobe-estimated)",
+        "fetch failed"
+      ]
+    },
+    {
+      "name": "cpu_cache_edited",
+      "mp4Path": "benchmark\\review\\cpu_cache_edited.mp4",
+      "contactSheetPath": "benchmark\\review\\cpu_cache_edited_contact_sheet.png",
+      "fps": 30,
+      "durationS": 7.47,
+      "eventsPerSecond": 1.6,
+      "maxStaticSpanS": 0,
+      "hardCuts": 0,
+      "integratedLufs": -14,
+      "truePeakDb": -1.5,
+      "heroes": [
+        "chip-macro",
+        "mascot-rig"
+      ],
+      "fallbackReasons": [
+        "Voice fallback (ffprobe-estimated)",
+        "fetch failed"
+      ]
+    }
+  ]
+}
