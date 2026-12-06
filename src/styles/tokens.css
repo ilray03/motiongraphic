@@ -1,0 +1,222 @@
+/* hum-open design tokens — dark neutral canvas, translucent surfaces, saffron primary action,
+   and semantic track colors (video/voice/sfx/music). Zero CSS framework required. */
+:root {
+  --base: #000000;
+  --bg: #0a0a0b;
+  --s0: #101012;
+  --s1: #141417;
+  --s2: #1a1a1e;
+  --s3: #232328;
+  --s4: #2d2d34;
+
+  --line: rgba(255, 255, 255, 0.07);
+  --line2: rgba(255, 255, 255, 0.11);
+  --line3: rgba(255, 255, 255, 0.18);
+  --ton: rgba(255, 255, 255, 0.04);
+  --ton2: rgba(255, 255, 255, 0.07);
+
+  --fg: #ededef;
+  --fg2: #d4d4d8;
+  --fg3: #a9a9b2;
+  --mute: #8e8e97;
+  --faint: #74747d;
+
+  --accent: #f3b21b;
+  --accent-hi: #f7c142;
+  --accent-fg: #0b0b0c;
+  --accent-soft: #f5c65a;
+  --accent-rgb: 243, 178, 27;
+  --saf-a: #ffc84a;
+  --saf-b: #f28c2e;
+
+  --ok: #3dd68c;
+  --ok-soft: #5cdba6;
+  --warn: #f5c65a;
+  --err: #f2726f;
+
+  --vid: #7fa0e0;
+  --vid-soft: #a9bfea;
+  --vo: #5cc79a;
+  --sfx: #ffb547;
+  --mus: #f472b6;
+
+  --body: 'Geist', system-ui, -apple-system, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --w: 1200px;
+  --r-s: 6px;
+  --r: 10px;
+  --r-l: 16px;
+  --r-xl: 20px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.05);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--fg);
+  font: 15px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--fg);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  max-width: var(--w);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.eyebrow {
+  font: 500 13.5px var(--body);
+  color: var(--mute);
+}
+
+/* Buttons matching hum.studio */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--ton2);
+  color: var(--fg);
+  font: 500 14px var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease), filter 0.15s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.p {
+  background: linear-gradient(90deg, var(--saf-a), var(--saf-b));
+  color: #1a1305;
+  font-weight: 600;
+}
+
+.btn.p:hover:not(:disabled) {
+  filter: brightness(1.07);
+  background: linear-gradient(90deg, var(--saf-a), var(--saf-b));
+}
+
+.btn.big {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.btn.sm {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--fg3);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn.danger {
+  background: rgba(242, 114, 111, 0.14);
+  color: var(--err);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: rgba(242, 114, 111, 0.24);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--fg3);
+  font: 500 11px/1 var(--mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
