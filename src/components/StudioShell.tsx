@@ -167,7 +167,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
           title="Back to landing page"
         >
           <BrandMark size={24} />
-          hum-open
+          motion
         </button>
 
         <span className="studio-sep">/</span>
@@ -212,7 +212,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             <Bot size={14} />{' '}
             {aiConfig.provider === 'local' ? 'AI: Local Free' : `AI: ${aiConfig.provider}`}
           </button>
-          <span className="free-badge">Open Source · Free</span>
+          <span className="free-badge">Local Engine · Free</span>
           <button
             type="button"
             className="btn sm ghost"

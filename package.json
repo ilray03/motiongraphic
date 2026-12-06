@@ -1,8 +1,8 @@
 {
-  "name": "hum-open",
+  "name": "motion-studio",
   "version": "1.0.0",
   "private": false,
-  "description": "Free, open-source AI motion design & automated video editing studio inspired by hum.studio",
+  "description": "AI motion design & automated video editing studio",
   "license": "MIT",
   "type": "module",
   "scripts": {

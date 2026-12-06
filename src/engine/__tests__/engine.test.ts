@@ -9,10 +9,10 @@ import { buildSegmentsFromScriptAndWaveform, generateSyntheticWaveform } from '.
 import { exportPremiereXml, exportStoryboardJson, getResolutionDimensions } from '../exportEngine';
 import { createDemoProject, STYLE_PRESETS } from '../../data/presets';
 
-describe('hum-open motion compiler & exporters', () => {
+describe('motion studio compiler & exporters', () => {
   it('extracts quoted trigger phrases and @asset mentions', () => {
     const idea =
-      'A cursor drops a flame on @hum_logo and on "absolutely" the word crashes into the mountain.';
+      'A cursor drops a flame on @brand_logo and on "absolutely" the word crashes into the mountain.';
     const triggers = extractQuotedTriggers(
       idea,
       'This makes your edit look absolutely perfect.',
@@ -22,7 +22,7 @@ describe('hum-open motion compiler & exporters', () => {
     expect(triggers[0].frac).toBeGreaterThan(0.3);
 
     const mentions = extractAssetMentions(idea);
-    expect(mentions).toEqual(['@hum_logo']);
+    expect(mentions).toEqual(['@brand_logo']);
   });
 
   it('compiles a prompt and revisions into a procedural SceneGraph', () => {
@@ -52,10 +52,10 @@ describe('hum-open motion compiler & exporters', () => {
     expect(segments[1].endS).toBeCloseTo(10, 1);
   });
 
-  it('exports valid hum.storyboard/1 JSON and Premiere xmeml XML', () => {
+  it('exports valid motion.storyboard/1 JSON and Premiere xmeml XML', () => {
     const project = createDemoProject();
     const json = exportStoryboardJson(project);
-    expect(json.format).toBe('hum.storyboard/1');
+    expect(json.format).toBe('motion.storyboard/1');
     expect(json.blocks.length).toBe(project.blocks.length);
 
     const xml = exportPremiereXml(project);

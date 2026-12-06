@@ -25,7 +25,7 @@ export const ExportStep: React.FC<ExportStepProps> = ({
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const slug = project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'hum-open-video';
+  const slug = project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'motion-video';
 
   const startRender = async () => {
     setRendering(true);
@@ -149,7 +149,7 @@ export const ExportStep: React.FC<ExportStepProps> = ({
         <div className="panel" style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Code2 size={18} style={{ color: 'var(--vo)' }} />
-            <h3 style={{ fontSize: 18 }}>hum.storyboard/1 + FFmpeg</h3>
+            <h3 style={{ fontSize: 18 }}>motion.storyboard/1 + FFmpeg</h3>
           </div>
           <p style={{ fontSize: 14, color: 'var(--fg3)' }}>
             Need `.mp4` (H.264) instead of `.webm`? Transcode locally with FFmpeg:
@@ -179,7 +179,7 @@ export const ExportStep: React.FC<ExportStepProps> = ({
               )
             }
           >
-            <Download size={14} /> Download hum.storyboard/1 JSON
+            <Download size={14} /> Download motion.storyboard/1 JSON
           </button>
         </div>
       </div>

@@ -11,10 +11,10 @@ import { StudioShell } from './components/StudioShell';
 import { ApiDocsModal } from './components/ApiDocsModal';
 
 const STORAGE_KEYS = {
-  project: 'hum_open_project_v1',
-  styles: 'hum_open_styles_v1',
-  assets: 'hum_open_assets_v1',
-  ai: 'hum_open_ai_v1',
+  project: 'motion_studio_project_v1',
+  styles: 'motion_studio_styles_v1',
+  assets: 'motion_studio_assets_v1',
+  ai: 'motion_studio_ai_v1',
 };
 
 function readStorage<T>(key: string, fallback: T): T {

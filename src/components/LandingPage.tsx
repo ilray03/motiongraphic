@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Code2, Github, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, Code2, Pause, Play, Sparkles } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { MotionPreviewCanvas } from './MotionPreviewCanvas';
 import {
@@ -48,7 +48,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       spokenText: 'Drop any asset directly onto a character and animate it in one sentence.',
       idea: HERO_PHRASE,
       transition: 'animated',
-      assets: ['@hum_logo'],
+      assets: ['@brand_logo'],
       revisions: [],
       status: 'ready',
     };
@@ -64,7 +64,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       segmentIds: [],
       startS: 0,
       endS: 5,
-      spokenText: 'Drop your voice-over and hum builds the storyboard, animation, and sound.',
+      spokenText: 'Drop your voice-over and motion builds the storyboard, animation, and sound.',
       idea: 'Animated rising bar chart with glowing saffron highlights and clean cursor.',
       transition: 'animated',
       assets: [],
@@ -104,7 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Typewriter effect in hero matching hum.studio
+  // Typewriter effect in hero
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -156,32 +156,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     <div>
       <header className={`top-landing ${scrolled ? 'scrolled' : ''}`}>
         <div className="wrap">
-          <a className="logo" href="#top" aria-label="hum-open home">
+          <a className="logo" href="#top" aria-label="motion home">
             <BrandMark size={26} />
-            hum-open
+            motion
           </a>
           <nav aria-label="Sections">
             <a href="#film">Demo</a>
             <a href="#how">How it works</a>
             <a href="#who">Who it&apos;s for</a>
-            <a href="#free">Open Source</a>
+            <a href="#free">Engine</a>
             <a href="#faq">FAQ</a>
             <button type="button" onClick={onOpenApiDocs}>
-              API
+              Spec
             </button>
           </nav>
-          <span className="oss-pill">
-            <i /> MIT · 100% Free
-          </span>
-          <a
-            className="btn ghost"
-            href="https://github.com/ilray03/motiongraphic"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Github size={15} /> GitHub
-          </a>
-          <button type="button" className="btn p" onClick={() => onLaunchStudio('storyboard')}>
+          <button type="button" className="btn p" style={{ marginLeft: 'auto' }} onClick={() => onLaunchStudio('storyboard')}>
             Open Studio
           </button>
         </div>
@@ -212,18 +201,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="btn p big"
               onClick={() => onLaunchStudio('storyboard')}
             >
-              Launch free studio <ArrowRight size={16} />
+              Start editing <ArrowRight size={16} />
             </button>
           </div>
         </section>
 
         <div className="wrap hero-slogan">
           <h1>
-            Video editing, as easy as <em>humming</em>.
+            Video editing, in a single <em>sentence</em>.
           </h1>
           <p className="hero-sub">
-            Open-source, local-first AI motion design &amp; video editor. Describe each block in one
-            sentence, drop a voice-over, and export up to 4K or Premiere Pro XML for free.
+            AI motion design and automated video editing right in your browser. Describe each
+            block in one sentence, drop a voice-over, and export up to 4K or Premiere Pro XML.
           </p>
         </div>
 
@@ -271,7 +260,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <i style={{ width: `${(blockFrac * 100).toFixed(1)}%` }} />
                   </span>
                 </div>
-                <p className="demo-lbl">The description given to hum-open</p>
+                <p className="demo-lbl">The description given to motion</p>
                 <div className="demo-input">
                   <p>
                     {renderIdeaWithAt(typedText)}
@@ -281,8 +270,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <p className="demo-legende">
-                <b>This demo is rendered in real time</b> by the open-source procedural canvas
-                engine, block by block, from these exact prompts.
+                <b>This demo is rendered in real time</b> by the studio canvas engine, block by
+                block, from these exact prompts.
               </p>
             </figure>
           </div>
@@ -295,8 +284,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <p className="eyebrow">Magic mode</p>
               <h2>Even simpler: drop your voice, that&apos;s it.</h2>
               <p>
-                hum-open handles the silence cutting, auto-storyboard generation, procedural or LLM
-                motion graphics, SFX, and export—with zero subscription.
+                Drop your voice-over and the studio handles silence cutting, auto-storyboard
+                generation, motion graphics, SFX, and export automatically.
               </p>
             </div>
             <figure className="mg">
@@ -312,11 +301,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   ))}
                 </div>
                 <p className="mg-v">Your voice-over or camera clip</p>
-                <p className="mg-l">Auto-cut + Magic storyboard with local rules or Ollama/BYO LLM.</p>
+                <p className="mg-l">Auto-cut + Magic storyboard with local rules or your AI model.</p>
               </div>
               <div>
                 <p className="eyebrow" style={{ marginBottom: 12 }}>
-                  What hum-open renders back
+                  What you get back
                 </p>
                 <div className="clip">
                   <MotionPreviewCanvas
@@ -408,7 +397,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="who">
               <div>
                 <h3>Creators &amp; indie makers</h3>
-                <p>Ship Shorts, Reels, and launch videos fast with zero monthly SaaS tax.</p>
+                <p>Ship Shorts, Reels, and launch videos fast directly from your browser.</p>
               </div>
               <div>
                 <h3>Technical explainers</h3>
@@ -422,15 +411,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
-        {/* 7. Open Source & Free Tier */}
+        {/* 7. Flexible Engine Modes */}
         <section id="free" className="landing-section">
           <div className="wrap">
             <div className="landing-head center">
-              <p className="eyebrow">100% Free &amp; Open Source</p>
-              <h2>Zero paywalls. Zero mandatory subscriptions.</h2>
+              <p className="eyebrow">Flexible Engine</p>
+              <h2>Run locally for free, or plug in any AI model.</h2>
               <p>
-                Unlike commercial SaaS tools that charge €19–€99/month plus a paid Claude account,
-                hum-open runs locally for free under the MIT license.
+                Every feature runs directly in your browser at zero cost—choose the built-in
+                procedural engine, local Ollama, or your own API key.
               </p>
             </div>
             <div className="plans-oss">
@@ -476,7 +465,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <li>Direct browser calls with your own key</li>
                   <li>Keys stay in your localStorage only</li>
                   <li>Compatible with OpenRouter &amp; custom URLs</li>
-                  <li>Open hum.storyboard/1 JSON spec</li>
+                  <li>Standard motion.storyboard/1 JSON spec</li>
                 </ul>
                 <button type="button" className="btn" onClick={onOpenApiDocs}>
                   <Code2 size={15} /> View JSON Spec
@@ -495,12 +484,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <div className="faq">
               <details>
-                <summary>Do I need a paid Claude or SaaS subscription?</summary>
+                <summary>Do I need a paid subscription or API key?</summary>
                 <div className="a">
                   <p>
-                    No. hum-open includes a built-in procedural motion graphics compiler and renderer
-                    that works offline for free. You can optionally hook up local Ollama or any
-                    OpenAI/Gemini/Anthropic key if you want LLM-written storyboards.
+                    No. The built-in procedural motion graphics compiler and renderer works offline
+                    for free. You can optionally hook up local Ollama or any OpenAI/Gemini/Anthropic
+                    key if you want LLM-written storyboards.
                   </p>
                 </div>
               </details>
@@ -519,7 +508,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <p>
                     Yes. Step 7 (Export) lets you download a real rendered video (.webm) directly
                     from your browser, a standard Premiere/Resolve `.xml` timeline (`xmeml`), or a
-                    `hum.storyboard/1` JSON file.
+                    `motion.storyboard/1` JSON file.
                   </p>
                 </div>
               </details>
@@ -529,7 +518,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="wrap">
           <div className="wait">
-            <h2>Start editing your next video for free.</h2>
+            <h2>Start editing your next video now.</h2>
             <p>Jump straight into the 7-step studio with the interactive demo project or your own footage.</p>
             <p style={{ marginTop: 24 }}>
               <button
@@ -537,7 +526,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="btn p big"
                 onClick={() => onLaunchStudio('storyboard')}
               >
-                Open hum-open Studio <ArrowRight size={16} />
+                Open Studio <ArrowRight size={16} />
               </button>
             </p>
           </div>
@@ -547,9 +536,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="landing-footer">
         <div className="wrap">
           <span className="logo">
-            <BrandMark size={20} /> hum-open
+            <BrandMark size={20} /> motion
           </span>
-          <span>MIT Open Source · Inspired by hum.studio</span>
+          <span>© 2026 motion studio</span>
           <nav aria-label="Footer">
             <button type="button" onClick={() => onLaunchStudio('script')}>
               Studio
@@ -557,13 +546,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button type="button" onClick={onOpenApiDocs}>
               Storyboard Spec
             </button>
-            <a
-              href="https://github.com/ilray03/motiongraphic"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub Repo
-            </a>
           </nav>
         </div>
       </footer>

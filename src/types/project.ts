@@ -100,7 +100,7 @@ export interface StoryboardBlock {
   idea: string;
   transition: TransitionKind;
   transitionIdea?: string;
-  assets: string[]; // asset mentions e.g. "@hum_logo"
+  assets: string[]; // asset mentions e.g. "@brand_logo"
   revisions: RevisionNote[];
   compiledScene?: CompiledScene;
   status: 'pending' | 'editing' | 'ready';
@@ -144,7 +144,7 @@ export interface StylePreset {
 export interface LibraryAsset {
   id: string;
   name: string;
-  mention: string; // e.g. "@hum_logo"
+  mention: string; // e.g. "@brand_logo"
   kind: 'image' | 'video' | 'audio';
   mimeType: string;
   dataUrl: string;
@@ -176,8 +176,8 @@ export interface Project {
   updatedAt: string;
 }
 
-export interface HumStoryboardExportV1 {
-  format: 'hum.storyboard/1';
+export interface MotionStoryboardExportV1 {
+  format: 'motion.storyboard/1';
   title: string;
   aspect: AspectFormat;
   styleId: string;

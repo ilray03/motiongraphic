@@ -12,7 +12,7 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
 export const STYLE_PRESETS: StylePreset[] = [
   {
     id: 'auto',
-    name: 'Auto (hum Dark Saffron)',
+    name: 'Auto (Dark Saffron)',
     description: 'Neutral obsidian surfaces, crisp Geist typography, and warm saffron accents.',
     bg: '#060608',
     bg2: '#141418',
@@ -75,8 +75,8 @@ export const STYLE_PRESETS: StylePreset[] = [
 export const DEFAULT_LIBRARY_ASSETS: LibraryAsset[] = [
   {
     id: 'asset-logo',
-    name: 'hum-open logo',
-    mention: '@hum_logo',
+    name: 'Brand logo',
+    mention: '@brand_logo',
     kind: 'image',
     mimeType: 'image/svg+xml',
     dataUrl:
@@ -121,7 +121,7 @@ export function createDemoProject(): Project {
       text: 'A cursor drops a flame on a newspaper character and he catches fire and panics.',
       dur: 5.0,
       kept: true,
-      idea: 'A cursor drops a flame on a newspaper character: he catches fire and panics, with @hum_logo floating behind.',
+      idea: 'A cursor drops a flame on a newspaper character: he catches fire and panics, with @brand_logo floating behind.',
     },
     {
       text: 'Drop feedback on any exact frame, like giving him a fake mustache or sunglasses.',
@@ -130,7 +130,7 @@ export function createDemoProject(): Project {
       idea: 'Give him a fake mustache and sunglasses falling from the sky onto the character.',
     },
     {
-      text: 'An open-source AI agent inspects the timeline and connects to any free local model.',
+      text: 'An AI agent inspects the timeline and connects to any local or cloud model.',
       dur: 5.5,
       kept: true,
       idea: 'An AI robot inspects the motion timeline with a magnifying glass; cables plug upward into a cloud.',
@@ -145,7 +145,7 @@ export function createDemoProject(): Project {
       text: 'Export directly to 4K video or Premiere Pro XML completely free.',
       dur: 4.5,
       kept: true,
-      idea: 'Premiere Pro timeline comes to life with @hum_logo badge and "completely free" kinetic text.',
+      idea: 'Premiere Pro timeline comes to life with @brand_logo badge and "completely free" kinetic text.',
     },
   ];
 
@@ -186,7 +186,7 @@ export function createDemoProject(): Project {
         spokenText: seg.text,
         idea: seg.idea,
         transition: bIdx === 2 ? 'cut' : 'animated',
-        assets: seg.idea.includes('@hum_logo') ? ['@hum_logo'] : [],
+        assets: seg.idea.includes('@brand_logo') ? ['@brand_logo'] : [],
         revisions:
           bIdx === 3
             ? [
@@ -266,7 +266,7 @@ export const LANDING_EXAMPLES = [
     id: 'ex-robot',
     caption:
       'An AI robot inspects the timeline with a magnifying glass; cables plug upward into the cloud.',
-    spokenText: 'Powered by local open-source tools or your own AI model.',
+    spokenText: 'Powered by local tools or your own AI model.',
     idea: 'An AI robot inspects the motion timeline with a magnifying glass; cables plug upward into a cloud.',
   },
 ];

@@ -1,7 +1,7 @@
 import type {
   AspectFormat,
-  HumStoryboardExportV1,
   LibraryAsset,
+  MotionStoryboardExportV1,
   Project,
   StylePreset,
 } from '../types/project';
@@ -20,11 +20,11 @@ export function getResolutionDimensions(
 }
 
 /**
- * Exports the project to hum.storyboard/1 JSON (compatible with hum API schema).
+ * Exports the project to motion.storyboard/1 JSON.
  */
-export function exportStoryboardJson(project: Project): HumStoryboardExportV1 {
+export function exportStoryboardJson(project: Project): MotionStoryboardExportV1 {
   return {
-    format: 'hum.storyboard/1',
+    format: 'motion.storyboard/1',
     title: project.title,
     aspect: project.format,
     styleId: project.styleId,
@@ -86,7 +86,7 @@ export function exportPremiereXml(project: Project): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xmeml>
 <xmeml version="4">
-  <sequence id="hum-open-seq">
+  <sequence id="motion-studio-seq">
     <name>${escapeXml(project.title)}</name>
     <duration>${totalFrames}</duration>
     <rate>

@@ -107,7 +107,7 @@ export const CutStep: React.FC<CutStepProps> = ({
     onUpdateSegments(prev);
   };
 
-  // Keyboard shortcuts matching hum (C=Cut, T=Other take, Backspace=Delete, Space=Play)
+  // Keyboard shortcuts (C=Cut, T=Other take, Backspace=Delete, Space=Play)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;

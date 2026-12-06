@@ -148,7 +148,7 @@ export function compileBlockProcedural(
             ? 'YouTube · After Effects Tutorials (142)'
             : /premiere/.test(text)
               ? 'Premiere Pro · Final Sequence'
-              : 'hum.studio · Storyboard Prompt',
+              : 'motion · Storyboard Prompt',
         subtext: block.spokenText.slice(0, 88),
         variant: /after effects/.test(text) ? 'dusty-nle' : 'macos',
       },
@@ -194,7 +194,7 @@ export function compileBlockProcedural(
         startFrac: 0.08,
         endFrac: 1,
         variant: 'robot-inspector',
-        text: /v2f\.skill/.test(text) ? 'V2F.skill' : 'hum-agent.skill',
+        text: /v2f\.skill/.test(text) ? 'V2F.skill' : 'motion-agent.skill',
         x: 0.5,
         y: 0.52,
       },

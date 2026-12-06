@@ -1,4 +1,4 @@
-/* Landing page styling mirroring hum.studio/en/ */
+/* Landing page styling */
 .top-landing {
   position: sticky;
   top: 0;
@@ -466,7 +466,7 @@
   font-size: 14.5px;
 }
 
-/* Open Source / Free comparison cards */
+/* Engine cards */
 .plans-oss {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

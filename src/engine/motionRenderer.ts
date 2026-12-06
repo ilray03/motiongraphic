@@ -358,7 +358,7 @@ function drawLayer(
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.font = `500 ${Math.round(minDim * 0.025)}px "Geist Mono", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText(layer.text || 'hum.studio', w / 2, dotY + dotR * 0.5);
+      ctx.fillText(layer.text || 'motion studio', w / 2, dotY + dotR * 0.5);
 
       // Typing / prompt box inside window
       const boxX = winX + winW * 0.07;
@@ -548,7 +548,7 @@ function drawLayer(
         ctx.fillStyle = '#fff';
         ctx.font = `600 ${Math.round(r * 0.2)}px "Geist Mono", monospace`;
         ctx.textAlign = 'center';
-        ctx.fillText(layer.text || 'hum.skill', cx, cy - r * 0.28);
+        ctx.fillText(layer.text || 'motion.skill', cx, cy - r * 0.28);
 
         // Magnifying glass scanning
         const gx = cx + Math.sin(t * 2.5) * r * 0.5;

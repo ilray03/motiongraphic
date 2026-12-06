@@ -20,8 +20,8 @@ export const ApiDocsModal: React.FC<ApiDocsModalProps> = ({ project, onClose }) 
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <p className="eyebrow">Open Format</p>
-            <h3 style={{ fontSize: 20, marginTop: 4 }}>hum.storyboard/1 Specification</h3>
+            <p className="eyebrow">Storyboard Schema</p>
+            <h3 style={{ fontSize: 20, marginTop: 4 }}>motion.storyboard/1 Specification</h3>
           </div>
           <button type="button" className="btn sm ghost" onClick={onClose} aria-label="Close">
             <X size={16} />
@@ -29,9 +29,8 @@ export const ApiDocsModal: React.FC<ApiDocsModalProps> = ({ project, onClose }) 
         </div>
 
         <p style={{ color: 'var(--fg3)', fontSize: 14 }}>
-          hum-open implements the open <code>hum.storyboard/1</code> JSON format so AI agents,
-          CLI scripts, or local LLMs can generate, import, and export motion design projects
-          without proprietary lock-in.
+          Use the <code>motion.storyboard/1</code> JSON format to generate, import, and export
+          motion design projects from scripts or AI assistants.
         </p>
 
         <div style={{ position: 'relative' }}>

@@ -1,4 +1,4 @@
-/* hum-open design tokens — dark neutral canvas, translucent surfaces, saffron primary action,
+/* Design tokens — dark neutral canvas, translucent surfaces, saffron primary action,
    and semantic track colors (video/voice/sfx/music). Zero CSS framework required. */
 :root {
   --base: #000000;
@@ -123,7 +123,7 @@ select {
   color: var(--mute);
 }
 
-/* Buttons matching hum.studio */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;

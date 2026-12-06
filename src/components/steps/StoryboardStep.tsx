@@ -124,7 +124,7 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (parsed?.format === 'hum.storyboard/1' && Array.isArray(parsed.blocks)) {
+        if (parsed?.format === 'motion.storyboard/1' && Array.isArray(parsed.blocks)) {
           let cursor = 0;
           const imported: StoryboardBlock[] = parsed.blocks.map(
             (item: { until_s?: number | 'end'; type?: BlockMode; idea?: string; assets?: string[]; transition?: TransitionKind }, idx: number) => {
@@ -241,7 +241,7 @@ export const StoryboardStep: React.FC<StoryboardStepProps> = ({
                   const u = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = u;
-                  a.download = 'storyboard.hum.json';
+                  a.download = 'storyboard.motion.json';
                   a.click();
                 }}
               >
