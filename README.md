@@ -23,6 +23,15 @@ npm install
 npm run dev
 ```
 
+## Test Online with GitHub Pages
+
+This repo includes `.github/workflows/deploy.yml` and uses relative Vite asset paths (`base: './'`).
+
+1. Open your repository on GitHub: `https://github.com/ilray03/motiongraphic/settings/pages`
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Run the **Deploy to GitHub Pages** workflow (or push any commit to `main`).
+4. Your live app will be available at: `https://ilray03.github.io/motiongraphic/`
+
 Run tests and production build:
 
 ```bash
